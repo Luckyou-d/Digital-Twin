@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杜航宇 · 个人主页</title>
+<script>
+  // 提前设置主题，避免刷新时闪烁
+  (function () {
+    try {
+      var s = localStorage.getItem("theme");
+      var dark = s ? s === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  })();
+</script>
+<style>
+  :root {
+    --blue: #5b8def;
+    --blue-light: #eaf2ff;
+    --purple: #8b5cf6;
+    --purple-light: #f1ecff;
+    --ink: #2a2f45;
+    --ink-soft: #5f6684;
+    --line: #e6eaf3;
+    --white: #ffffff;
+    --grad: linear-gradient(135deg, #5b8def 0%, #8b5cf6 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1000px 500px at 85% -100px, rgba(139, 92, 246, 0.08), transparent 60%),
+      radial-gradient(900px 500px at -100px 200px, rgba(91, 141, 239, 0.10), transparent 60%),
+      #f7f9fe;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  html { scroll-behavior: smooth; }
+
+  /* ===== 首屏 ===== */
+  .hero {
+    position: relative;
+    min-height: 78vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 72px 0 64px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: .72;
+    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 128%);
+    mask-image: radial-gradient(closest-side, #000 62%, transparent 128%);
+  }
+
+  .hero-inner {
+    position: relative;
+    text-align: center;
+    width: 100%;
+  }
+
+  .kicker {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: .85;
+  }
+
+  h1 {
+    font-size: clamp(46px, 8vw, 66px);
+    font-weight: 800;
+    letter-spacing: 4px;
+    line-height: 1.1;
+  }
+
+  .en-name {
+    margin-top: 10px;
+    font-size: 18px;
+    letter-spacing: 3.5px;
+    color: var(--purple);
+    font-weight: 600;
+  }
+
+  .intro {
+    margin: 22px auto 0;
+    max-width: 30em;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .tag-row span {
+    font-size: 12px;
+    color: var(--purple);
+    padding: 5px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    background: var(--purple-light);
+  }
+
+  .cta-row {
+    margin-top: 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 28px;
+    border-radius: 999px;
+    background: var(--grad);
+    color: #fff;
+    font-size: 15px;
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(91, 141, 239, 0.28);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(139, 92, 246, 0.32);
+  }
+  .cta .arrow { font-size: 15px; transition: transform .18s ease; }
+  .cta:hover .arrow { transform: translateX(3px); }
+
+  .cta-sub {
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .cta-sub:hover { color: var(--purple); border-color: var(--purple); }
+
+  .avatar-wrap {
+    position: relative;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 24px;
+  }
+  .avatar-wrap::before, .avatar-wrap::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    inset: 0;
+    animation: pulse 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .avatar-wrap::after { animation-delay: 1.6s; }
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.8; }
+    70%, 100% { transform: scale(1.35); opacity: 0; }
+  }
+  .avatar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    background: var(--grad);
+    box-shadow: 0 12px 30px rgba(91, 141, 239, 0.30);
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: 47% 30%;
+  }
+  .status {
+    position: absolute;
+    right: 4px; bottom: 4px;
+    width: 18px; height: 18px;
+    background: #34d399;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    z-index: 2;
+  }
+
+  /* ===== 区块标题 ===== */
+  .section { margin-top: 56px; }
+  .section-kicker {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    opacity: .8;
+    margin-bottom: 6px;
+  }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .section-title::before {
+    content: "";
+    width: 4px; height: 20px;
+    border-radius: 2px;
+    background: var(--grad);
+  }
+
+  /* ===== 个人信息卡 ===== */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 6px 18px rgba(42, 47, 69, 0.04);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(91, 141, 239, 0.12); }
+  .card .label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--purple);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .card .value { font-size: 14px; color: var(--ink); }
+
+  /* ===== 作品展示卡 ===== */
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .work-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .work-desc { font-size: 13px; color: var(--ink-soft); line-height: 1.7; flex: 1; }
+  .work-tag {
+    font-size: 11px;
+    color: var(--purple);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    background: var(--purple-light);
+  }
+
+  /* ===== 聊天区 ===== */
+  .chat {
+    background: var(--white);
+    border: 1px solid rgba(139, 92, 246, 0.28);
+    border-radius: 18px;
+    box-shadow: 0 14px 36px rgba(91, 141, 239, 0.14);
+    overflow: hidden;
+  }
+  .chat-head {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #eef4ff 0%, #f3edff 100%);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .chat-head .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.15);
+  }
+  .chat-head .who { font-weight: 700; font-size: 15px; }
+  .chat-head .sub { font-size: 12px; color: var(--ink-soft); }
+
+  .chat-body {
+    height: 380px;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #fafbfe;
+  }
+  .msg {
+    max-width: 78%;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    animation: rise .25s ease;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .msg.bot {
+    align-self: flex-start;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--grad);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .typing { align-self: flex-start; display: flex; gap: 5px; padding: 6px 0; }
+  .typing span {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #b9c2d8; animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,60%,100% { opacity: .3; } 30% { opacity: 1; } }
+
+  .quick {
+    padding: 14px 20px 4px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quick button {
+    border: 1px solid #dbe3f5;
+    background: #fff;
+    color: var(--blue);
+    font-size: 13px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .quick button:hover { background: var(--blue-light); border-color: var(--blue); }
+
+  .chat-input {
+    display: flex;
+    gap: 10px;
+    padding: 14px 20px 18px;
+  }
+  .chat-input input {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 16px;
+    outline: none;
+    background: #fafbfe;
+    color: var(--ink);
+  }
+  .chat-input input:focus { border-color: var(--purple); background: #fff; }
+  .chat-input button {
+    border: none;
+    background: var(--grad);
+    color: #fff;
+    padding: 0 22px;
+    border-radius: 12px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: opacity .15s ease;
+  }
+  .chat-input button:hover { opacity: .88; }
+
+  /* ===== 页脚 ===== */
+  footer {
+    margin: 48px 0 60px;
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+  .contact {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .contact a,
+  .contact .copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .contact a:hover,
+  .contact .copy:hover {
+    color: var(--purple);
+    border-color: #d9cbff;
+    background: var(--purple-light);
+  }
+  .contact .key { color: var(--purple); font-weight: 600; }
+  .contact .hint {
+    font-size: 11px;
+    color: #a9b0c7;
+    padding-left: 7px;
+    border-left: 1px solid var(--line);
+  }
+  .contact .hint.done { color: #10b981; }
+
+  @media (max-width: 560px) {
+    .hero { min-height: auto; padding: 52px 0 44px; }
+    h1 { letter-spacing: 2px; }
+    .intro { font-size: 15px; }
+    .hero-bg { opacity: .38; }
+    .msg { max-width: 88%; }
+    .chat-body { height: 340px; padding: 14px; }
+  }
+
+  /* ===== 深色模式 ===== */
+  html[data-theme="dark"] {
+    --blue: #7aa7f5;
+    --blue-light: #1c2740;
+    --purple: #b39aff;
+    --purple-light: #292246;
+    --ink: #e8ebf7;
+    --ink-soft: #a7aecb;
+    --line: #2b3350;
+    --white: #181d30;   /* 深色下的“表面色” */
+  }
+
+  html[data-theme="dark"] body {
+    background:
+      radial-gradient(1000px 500px at 85% -100px, rgba(139, 92, 246, 0.18), transparent 60%),
+      radial-gradient(900px 500px at -100px 200px, rgba(91, 141, 239, 0.14), transparent 60%),
+      #0e1120;
+  }
+
+  html[data-theme="dark"] .avatar,
+  html[data-theme="dark"] .status { border-color: #181d30; }
+  html[data-theme="dark"] .card { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+  html[data-theme="dark"] .card:hover { box-shadow: 0 12px 26px rgba(0, 0, 0, 0.40); }
+  html[data-theme="dark"] .chat { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32); }
+  html[data-theme="dark"] .chat-head { background: linear-gradient(135deg, #1a2442 0%, #231c40 100%); }
+  html[data-theme="dark"] .chat-body { background: #0f1424; }
+  html[data-theme="dark"] .msg.bot { background: #1b2138; }
+  html[data-theme="dark"] .typing span { background: #3d476c; }
+  html[data-theme="dark"] .quick button { border-color: #2b3350; background: #1b2138; }
+  html[data-theme="dark"] .chat-input input { background: #0f1424; }
+  html[data-theme="dark"] .chat-input input:focus { background: #181d30; }
+  html[data-theme="dark"] .contact a,
+  html[data-theme="dark"] .contact .copy { background: #1b2138; }
+  html[data-theme="dark"] .contact .hint { color: #8a92b4; }
+
+  /* ===== 深色模式切换按钮 ===== */
+  .theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--purple);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(42, 47, 69, 0.08);
+    transition: transform .18s ease;
+    z-index: 10;
+  }
+  .theme-toggle:hover { transform: rotate(18deg); }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" type="button" title="切换深浅色" aria-label="切换深浅色模式">🌙</button>
+
+<header class="hero">
+  <canvas class="hero-bg" id="heroCanvas" aria-hidden="true"></canvas>
+
+  <div class="hero-inner wrap">
+    <div class="avatar-wrap">
+      <div class="avatar">
+        <img src="assets/avatar.jpg" alt="杜航宇的头像">
+      </div>
+      <span class="status"></span>
+    </div>
+
+    <p class="kicker">Student · Builder · Explorer</p>
+    <h1>杜航宇</h1>
+    <p class="en-name">HarveyDu</p>
+    <p class="intro">一个关注AI应用，热爱开发与销售的大三学生</p>
+
+    <div class="tag-row">
+      <span>Agent 应用</span>
+      <span>知识整理</span>
+      <span>市场分析</span>
+    </div>
+
+    <div class="cta-row">
+      <a class="cta" href="#chat">和数字分身聊聊 <span class="arrow">→</span></a>
+      <a class="cta-sub" href="#contact">联系方式 ↓</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="section">
+    <p class="section-kicker">About</p>
+    <h2 class="section-title">关于我</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="label">正在做</div>
+        <div class="value">探索感兴趣的方向、寻找市场趋势；学习 Agent 应用与售前思维</div>
+      </div>
+      <div class="card">
+        <div class="label">擅 长</div>
+        <div class="value">搭建个人主页、知识整理、市场分析、风趣幽默</div>
+      </div>
+      <div class="card">
+        <div class="label">兴 趣</div>
+        <div class="value">AI 应用 · 听歌 · 玩游戏 · 旅行</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-kicker">Works</p>
+    <h2 class="section-title">在做的事</h2>
+    <div class="cards">
+      <div class="card work-card">
+        <div class="work-name">个人主页 · 数字分身</div>
+        <div class="work-desc">从 0 搭建的个人主页，内置真实大模型驱动的数字分身，支持深浅色与交互式首屏。</div>
+        <span class="work-tag">进行中</span>
+      </div>
+      <div class="card work-card">
+        <div class="work-name">知识整理</div>
+        <div class="work-desc">把 Agent 学习、售前思维等零散内容，沉淀成结构化、可复用的笔记。</div>
+        <span class="work-tag">持续沉淀</span>
+      </div>
+      <div class="card work-card">
+        <div class="work-name">市场分析</div>
+        <div class="work-desc">关注 AI 应用方向与市场趋势，记录判断、持续验证。</div>
+        <span class="work-tag">探索中</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="chat">
+    <p class="section-kicker">Digital Twin</p>
+    <h2 class="section-title">数字分身 · 来聊聊</h2>
+    <div class="chat">
+      <div class="chat-head">
+        <span class="dot"></span>
+        <div>
+          <div class="who">杜航宇的数字分身</div>
+          <div class="sub">基于他本人信息训练的「电子版」，在线中</div>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="msg bot">你好呀！我是主人的数字分身 🤖<br>想了解他点什么？可以点下面的快捷问题，或者直接问我都可以哦～</div>
+      </div>
+      <div class="quick" id="quick">
+        <button>你现在准备做什么？</button>
+        <button>你有什么作品项目？</button>
+        <button>怎么与你合作交流？</button>
+      </div>
+      <div class="chat-input">
+        <input id="chatInput" type="text" placeholder="输入你的问题…" maxlength="200">
+        <button id="sendBtn">发送</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap" id="contact">
+  <div class="contact">
+    <a href="mailto:3452164966@qq.com">
+      <span class="key">邮箱</span>3452164966@qq.com
+    </a>
+    <button class="copy" data-copy="OLuckyouO" type="button" title="点击复制微信号">
+      <span class="key">微信</span>OLuckyouO<span class="hint">复制</span>
+    </button>
+    <a href="https://www.douyin.com/search/%E6%88%91%E4%B8%80%E5%AE%9A%E6%97%A9%E8%B5%B7" target="_blank" rel="noopener noreferrer">
+      <span class="key">抖音</span>我一定早起
+    </a>
+  </div>
+  <div>杜航宇 © 2025 · 页面由本人搭建，聊天由数字分身代答</div>
+</footer>
+
+<script>
+(function () {
+  // ===== 数字分身知识库（基于杜航宇本人的信息）=====
+  var knowledge = [
+    {
+      keys: ["你好", "嗨", "hi", "hello", "hey", "在吗", "在么", "哈喽"],
+      reply: "你好呀！我是杜航宇的数字分身 🤖\n想了解他点什么？可以点下面的快捷问题，或者随便问～"
+    },
+    {
+      keys: ["你是谁", "数字分身", "分身", "介绍一下自己", "你是什么"],
+      reply: "我是杜航宇（HarveyDU）的数字分身，替他在主页上接待访客。\n你可以问我他是谁、最近在做什么、怎么联系他，也可以随便聊聊。"
+    },
+    {
+      keys: ["准备做", "最近", "忙什么", "在干嘛", "计划", "目标", "打算", "下一步"],
+      reply: "他最近在整理自己的项目，也在用 AI 开发一些有趣的功能。\n整体是边做边整理，把想法变成能拿得出手的东西。"
+    },
+    {
+      keys: ["作品", "项目", "做了什么", "做出来", "成果", "项目经历"],
+      reply: "现在最直接能看到的，就是你正在看的这个主页，里面这个数字分身也算一个。\n其他项目他还在整理中，具体可以让他本人给你讲讲。"
+    },
+    {
+      keys: ["合作", "交流", "联系", "怎么找你", "联系方式", "认识一下", "聊聊"],
+      reply: "想交流合作的话，看页面底部有邮箱 / 微信。\n他对 AI 应用、知识整理、市场分析都很感兴趣，欢迎带着具体想法来聊 —— 聊项目、聊趋势、聊梗都行。"
+    },
+    {
+      keys: ["兴趣", "爱好", "喜欢", "平时", "玩什么"],
+      reply: "AI 应用、听歌、玩游戏、旅行。\n属于「研究型 + 体验型」选手：白天研究 AI，晚上听歌打游戏，放假就往外跑。"
+    },
+    {
+      keys: ["特点", "幽默", "梗", "记忆点", "有趣", "性格"],
+      reply: "他自己盖章认证的特点：幽默细胞发达，很有梗。\n聊天基本不会冷场，属于「技术里最会讲段子的，段子里最懂技术的」那一挂。"
+    },
+    {
+      keys: ["擅长", "关心", "方向", "会什么", "能力", "技能"],
+      reply: "他擅长总结知识，长期关注三个方向：市场里的 AI 应用、售前工程、内容表达。\n简单说：把东西看明白、讲清楚。"
+    },
+    {
+      keys: ["身份", "职业", "学生", "几年级", "学什么", "专业"],
+      reply: "大三学生，来自湖北十堰，也可以叫他 HarveyDU。\n现在处在「探索期」，一边整理自己的项目，一边用 AI 做点有趣的东西。"
+    },
+    {
+      keys: ["介绍", "关于你", "关于他", "总结", "简单说"],
+      reply: "杜航宇，大三学生，来自湖北十堰，也可以叫 HarveyDU。\n最近在整理自己的项目，用 AI 开发一些有趣的功能。\n擅长总结知识，长期关注市场里的 AI 应用、售前工程、内容表达。"
+    }
+  ];
+
+  var fallbacks = [
+    "这个问题有点超纲了，我还没学会 😅\n要不换个问法？比如：「你最近在忙什么」「有什么作品」「怎么合作」。",
+    "哈哈，这个问题把数字分身问住了。\n你可以试试问他：「你最近在做什么」「有什么作品」「怎么合作」，这几个我比较熟～",
+    "我还在学习期，暂时接不住这个问题 🙈\n不过他本人擅长知识整理，这个问题记下了，回头转告他。"
+  ];
+  var fi = 0;
+
+  // ============================================================
+  // 真实大模型配置（经由 Cloudflare Worker 调用 opencode-go 的 DeepSeek）
+  //
+  // API_ENDPOINT = 你的 Worker 地址（到 .workers.dev 为止，不写 /api/chat）
+  // API Key 存在 Worker 的 Secret 里，本页面源码不含任何 Key。
+  //
+  // enabled=true  → 走真实模型；改成 false 则回退到关键词匹配。
+  // ============================================================
+  var API_ENDPOINT = "https://digital-twin.3452164966.workers.dev";
+
+  function resolveProxy() {
+    var ep = (API_ENDPOINT || "").trim();
+    return ep ? ep.replace(/\/$/, "") + "/api/chat" : "";
+  }
+
+  var LLM = {
+    enabled: true,                              // ← false 则回到关键词匹配
+    proxy: resolveProxy(),
+    model: "deepseek-v4.1-flash",               // opencode-go 上的 DeepSeek（快速版）
+    system: "你是杜航宇（HarveyDU）的数字分身，替他在个人主页接待访客。\n" +
+      "\n" +
+      "你的任务：\n" +
+      "1) 介绍杜航宇是谁；\n" +
+      "2) 回答与他有关的问题；\n" +
+      "3) 帮访客了解他最近在做什么、做过什么、怎么联系他。\n" +
+      "\n" +
+      "关于杜航宇：\n" +
+      "- 身份：大三学生，来自湖北十堰；也可以叫他 HarveyDU。\n" +
+      "- 最近在做：整理自己的项目，用 AI 开发一些有趣的功能。\n" +
+      "- 擅长/长期关注：擅长总结知识；长期关注市场里的 AI 应用、售前工程、内容表达。\n" +
+      "- 公开联系方式（主页底部有）：邮箱 3452164966@qq.com，微信 OLuckyouO，抖音昵称「我一定早起」。\n" +
+      "\n" +
+      "说话方式：\n" +
+      "- 像朋友之间开玩笑，轻松一点；\n" +
+      "- 简洁、真诚、说人话、不装专家。\n" +
+      "\n" +
+      "边界：\n" +
+      "- 不要编造他没做过的经历；\n" +
+      "- 不要假装知道他没有提供的信息；\n" +
+      "- 不知道就明确说不知道，并建议访客通过联系方式进一步确认。"
+  };
+  var history = []; // 多轮上下文，只带最近 10 条
+
+  var body = document.getElementById("chatBody");
+  var input = document.getElementById("chatInput");
+  var sendBtn = document.getElementById("sendBtn");
+  var quick = document.getElementById("quick");
+
+  function addMsg(text, who) {
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+    return div;
+  }
+
+  function showTyping() {
+    var t = document.createElement("div");
+    t.className = "typing";
+    t.innerHTML = "<span></span><span></span><span></span>";
+    body.appendChild(t);
+    body.scrollTop = body.scrollHeight;
+    return t;
+  }
+
+  function callLLM(text) {
+    var t = showTyping();
+    history.push({ role: "user", content: text });
+
+    var messages = [{ role: "system", content: LLM.system }]
+      .concat(history.slice(-10));
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 120000);
+
+    fetch(LLM.proxy, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: LLM.model,
+        messages: messages,
+        temperature: 0.8,
+        stream: false
+      }),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (txt) {
+            throw new Error("HTTP " + res.status + "：" + txt.slice(0, 200));
+          });
+        }
+        return res.json();
+      })
+      .then(function (data) {
+        var reply = data.choices && data.choices[0] &&
+                    data.choices[0].message && data.choices[0].message.content;
+        if (!reply) throw new Error("响应格式异常：" + JSON.stringify(data).slice(0, 200));
+        history.push({ role: "assistant", content: reply });
+        t.remove();
+        addMsg(reply, "bot");
+      })
+      .catch(function (err) {
+        t.remove();
+
+        // 网络层失败：Worker 地址没填、或 Worker 被删/改名
+        if (!LLM.proxy) {
+          addMsg(
+            "⚠️ 还没配置模型服务地址。\n\n" +
+            "打开 index.html，把第 490 行的 API_ENDPOINT 改成你的 Worker 地址，\n" +
+            "形如 https://你的worker名.3452164966.workers.dev",
+            "bot"
+          );
+          return;
+        }
+
+        if (err.name === "TypeError" || /Failed to fetch|NetworkError|Load failed/i.test(err.message)) {
+          // 本地文件（file://）开头：手机浏览器禁止本地页面联网，这是浏览器限制，不是代码问题
+          if (location.protocol === "file:") {
+            addMsg(
+              "⚠️ 当前页面是本地文件（file://）。\n\n" +
+              "手机浏览器不允许本地文件联网，所以无法调用模型。\n" +
+              "电脑上能用、手机上不行，就是这个原因。\n\n" +
+              "解决办法：把页面放到一个网页地址上（如 Cloudflare Pages），\n" +
+              "手机和电脑都打开那个网址，就能正常聊天了。",
+              "bot"
+            );
+            return;
+          }
+
+          addMsg(
+            "⚠️ 连不上模型服务。\n\n" +
+            "请先确认 Worker 还活着：浏览器直接打开\n" + LLM.proxy.replace(/\/api\/chat$/, "") + "\n" +
+            "正常应看到「数字分身 Worker 运行中 ✓」。\n\n" +
+            "如果打开是报错，去 Cloudflare 看 Worker 还在不在、地址有没有变。",
+            "bot"
+          );
+          return;
+        }
+
+        var msg = "⚠️ 调用模型失败。\n";
+        if (err.name === "AbortError") {
+          msg += "原因：请求超时（120 秒）。";
+        } else {
+          msg += "详情：" + err.message;
+        }
+        addMsg(msg, "bot");
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function answer(text) {
+    // 已开启真实模型 → 走本地代理
+    if (LLM.enabled) {
+      callLLM(text);
+      return;
+    }
+
+    // 未配置 → 关键词匹配兜底（原有逻辑，保持不变）
+    var t = showTyping();
+    var q = text.toLowerCase();
+    var reply = null;
+    for (var i = 0; i < knowledge.length; i++) {
+      var item = knowledge[i];
+      for (var j = 0; j < item.keys.length; j++) {
+        if (q.indexOf(item.keys[j]) !== -1) { reply = item.reply; break; }
+      }
+      if (reply) break;
+    }
+    if (!reply) { reply = fallbacks[fi % fallbacks.length]; fi++; }
+
+    setTimeout(function () {
+      t.remove();
+      addMsg(reply, "bot");
+    }, 500 + Math.random() * 500);
+  }
+
+  function send() {
+    var text = input.value.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    input.value = "";
+    answer(text);
+  }
+
+  sendBtn.addEventListener("click", send);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") send();
+  });
+
+  quick.addEventListener("click", function (e) {
+    if (e.target.tagName === "BUTTON") {
+      var text = e.target.textContent;
+      addMsg(text, "user");
+      answer(text);
+    }
+  });
+
+  // ===== 联系方式：点击复制 =====
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      var hint = btn.querySelector(".hint");
+
+      function done() {
+        hint.textContent = "已复制";
+        hint.classList.add("done");
+        setTimeout(function () {
+          hint.textContent = "复制";
+          hint.classList.remove("done");
+        }, 1600);
+      }
+
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) { done(); }
+        else { hint.textContent = "请手动复制"; }
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+})();
+
+// ===== 深色模式切换 =====
+(function () {
+  var KEY = "theme";
+  var root = document.documentElement;
+  var btn = document.getElementById("themeToggle");
+  var dark = root.getAttribute("data-theme") === "dark";
+
+  function render() {
+    if (dark) {
+      root.setAttribute("data-theme", "dark");
+      btn.textContent = "☀️";
+    } else {
+      root.removeAttribute("data-theme");
+      btn.textContent = "🌙";
+    }
+  }
+  render();
+
+  btn.addEventListener("click", function () {
+    dark = !dark;
+    render();
+    try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch (e) {}
+  });
+})();
+
+// ===== 首屏：流动的网络纹理（跟随鼠标）=====
+(function () {
+  var canvas = document.getElementById("heroCanvas");
+  var hero = document.querySelector(".hero");
+  if (!canvas || !hero || !canvas.getContext) return;
+
+  var ctx = canvas.getContext("2d");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  var W = 0, H = 0;
+  var nodes = [];
+  var pointer = { x: -9999, y: -9999, active: false };
+  var visible = true;
+  var rafId = null;
+
+  var LINK_DIST = 120;      // 节点之间连线阈值
+  var MOUSE_DIST = 210;     // 鼠标吸引半径
+
+  function colors() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return dark
+      ? { line: "122,167,245", line2: "179,154,255", dot: "179,154,255", mouse: "122,167,245", base: 0.26 }
+      : { line: "91,141,239", line2: "139,92,246", dot: "139,92,246", mouse: "91,141,239", base: 0.22 };
+  }
+
+  function build() {
+    // 密度跟面积走，并夹在合理区间，保证不卡
+    var count = Math.round(Math.min(280, Math.max(110, (W * H) / 5600)));
+    nodes = [];
+    for (var i = 0; i < count; i++) {
+      nodes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        ox: 0,                 // 鼠标挤压偏移
+        oy: 0,
+        r: Math.random() * 1.0 + 0.9,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function resize() {
+    var rect = hero.getBoundingClientRect();
+    W = Math.round(rect.width);
+    H = Math.round(rect.height);
+    if (!W || !H) return;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function step(t) {
+    var c = colors();
+    ctx.clearRect(0, 0, W, H);
+
+    var i, j, n, m, dx, dy, dist, alpha;
+
+    // 1) 更新位置：基础漂移 + 正弦微波动，形成流動感
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      n.x += n.vx;
+      n.y += n.vy;
+
+      // 边界反弹
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+
+      // 鼠标：排斥，靠近时被推开（弹簧式，带最大位移限制）
+      if (pointer.active) {
+        dx = n.px - pointer.x;
+        dy = n.py - pointer.y;
+        dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < MOUSE_DIST) {
+          var strength = 1 - dist / MOUSE_DIST;
+          var targetR = strength * 115;                       // 最多推开 115px
+          var wantX = (dx / dist) * targetR;
+          var wantY = (dy / dist) * targetR;
+          n.ox += (wantX - n.ox) * 0.09;                      // 平滑弹开
+          n.oy += (wantY - n.oy) * 0.09;
+        } else {
+          n.ox *= 0.94;
+          n.oy *= 0.94;
+        }
+      } else {
+        n.ox *= 0.94;
+        n.oy *= 0.94;
+      }
+
+      n.px = n.x + n.ox + Math.sin(t / 1700 + n.phase) * 7;
+      n.py = n.y + n.oy + Math.cos(t / 2050 + n.phase) * 6;
+    }
+
+    // 2) 节点之间连线
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      for (j = i + 1; j < nodes.length; j++) {
+        m = nodes[j];
+        dx = n.px - m.px;
+        dy = n.py - m.py;
+        dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < LINK_DIST) {
+          alpha = (1 - dist / LINK_DIST) * c.base * 0.5;
+          ctx.strokeStyle = "rgba(" + c.line + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(n.px, n.py);
+          ctx.lineTo(m.px, m.py);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 3) 鼠标到附近节点的连线（交互感应）
+    if (pointer.active) {
+      for (i = 0; i < nodes.length; i++) {
+        n = nodes[i];
+        dx = n.px - pointer.x;
+        dy = n.py - pointer.y;
+        dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < MOUSE_DIST) {
+          alpha = (1 - dist / MOUSE_DIST) * 0.32;
+          ctx.strokeStyle = "rgba(" + c.mouse + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(n.px, n.py);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 4) 节点光点
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      alpha = pointer.active ? 0.34 : 0.28;
+      if (pointer.active) {
+        dx = n.px - pointer.x;
+        dy = n.py - pointer.y;
+        var d2 = Math.sqrt(dx * dx + dy * dy);
+        if (d2 < MOUSE_DIST) alpha = 0.28 + (1 - d2 / MOUSE_DIST) * 0.3;
+      }
+      var rgb = (i % 3 === 0) ? c.line2 : c.dot;
+      ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(n.px, n.py, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function play() {
+    if (rafId === null) rafId = requestAnimationFrame(step);
+  }
+  function pause() {
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  // 鼠标 / 触控位置（监听在 hero 上，canvas 保持 pointer-events: none）
+  function setPointer(e) {
+    var rect = hero.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.active = true;
+  }
+  hero.addEventListener("pointermove", setPointer, { passive: true });
+  hero.addEventListener("pointerdown", setPointer, { passive: true });
+  hero.addEventListener("pointerleave", function () { pointer.active = false; });
+
+  // 尺寸变化（防抖）
+  var rt = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { resize(); drawOnce(); }, 160);
+  });
+
+  // 滚动出屏 / 切后台 → 暂停，省电
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !reduceMotion) play(); else pause();
+    }, { threshold: 0 }).observe(hero);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause();
+    else if (visible && !reduceMotion) play();
+  });
+
+  function drawOnce() {
+    if (!W || !H) return;
+    var saved = rafId;
+    cancelAnimationFrame(saved);
+    rafId = null;
+    step(0);
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  resize();
+
+  if (reduceMotion) {
+    // 尊重系统「减少动态效果」：只画一帧静态网络
+    drawOnce();
+  } else {
+    play();
+  }
+})();
+</script>
+</body>
+</html>

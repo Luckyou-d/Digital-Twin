@@ -1,0 +1,6 @@
+# 历史备份，不上线不提交
+backups/
+
+# 系统文件
+.DS_Store
+Thumbs.db
