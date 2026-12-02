@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/chat",
+      "destination": "https://digital-twin.3452164966.workers.dev/api/chat"
+    }
+  ]
+}

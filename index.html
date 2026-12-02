@@ -675,11 +675,16 @@
   //
   // enabled=true  → 走真实模型；改成 false 则回退到关键词匹配。
   // ============================================================
-  var API_ENDPOINT = "https://digital-twin.3452164966.workers.dev";
+  // 走同域名下的 /api/chat，由 vercel.json 在服务端转发到 Worker。
+  // 这样浏览器只看到 harveydu.top，可避开 workers.dev 在国内被污染的问题。
+  var API_ENDPOINT = "";
 
   function resolveProxy() {
     var ep = (API_ENDPOINT || "").trim();
-    return ep ? ep.replace(/\/$/, "") + "/api/chat" : "";
+    if (ep) return ep.replace(/\/$/, "") + "/api/chat";
+    // 部署在网页上（http/https）时，用同域名相对路径
+    if (location.protocol === "http:" || location.protocol === "https:") return "/api/chat";
+    return "";
   }
 
   var LLM = {
