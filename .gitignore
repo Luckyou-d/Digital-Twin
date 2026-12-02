@@ -1,6 +1,9 @@
 # 历史备份，不上线不提交
 backups/
 
+# Astro 演示（本地预览用，不部署）
+astro-demo/
+
 # 系统文件
 .DS_Store
 Thumbs.db
