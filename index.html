@@ -818,6 +818,14 @@
         var msg = "⚠️ 调用模型失败。\n";
         if (err.name === "AbortError") {
           msg += "原因：请求超时（120 秒）。";
+        } else if (/429|usage limit|quota|额度/i.test(err.message)) {
+          addMsg(
+            "数字分身暂时在休息 😴\n" +
+            "模型额度用完了，过两天再来找它聊吧～\n\n" +
+            "（想先了解他，可以直接看页面上的内容，或走底部的联系方式）",
+            "bot"
+          );
+          return;
         } else {
           msg += "详情：" + err.message;
         }
