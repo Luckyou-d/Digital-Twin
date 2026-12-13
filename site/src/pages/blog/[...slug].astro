@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, date, type, tags } = post.data;
+
+const fmt = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+
+const typeClass =
+  type === '问题卡' ? 'is-note' : type === '收录' ? 'is-pick' : 'is-essay';
+
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+<Base title={`${title} · 杜航宇`} description={description}>
+  <main class="wrap article-wrap">
+    <a class="back-link" href="/blog">← 返回文章列表</a>
+
+    <article>
+      <header class="article-head">
+        <span class={`post-type ${typeClass}`}>{type}</span>
+        <h1 class="article-title">{title}</h1>
+        <div class="article-meta">
+          <time>{fmt(date)}</time>
+          {tags.map((t) => (
+            <a class="post-tag" href={`/tags/${encodeURIComponent(t)}`}>#{t}</a>
+          ))}
+        </div>
+      </header>
+
+      {toc.length > 2 && (
+        <nav class="toc">
+          <p class="toc-title">目录</p>
+          <ul>
+            {toc.map((h) => (
+              <li class={h.depth === 3 ? 'is-sub' : undefined}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Base>

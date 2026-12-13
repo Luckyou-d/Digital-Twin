@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+
+const all = await getCollection('posts', ({ data }) => !data.draft);
+const counts: Record<string, number> = {};
+for (const p of all) {
+  for (const t of p.data.tags) counts[t] = (counts[t] || 0) + 1;
+}
+const tags = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+const current = Astro.url.pathname.match(/^\/tags\/(.+)$/)?.[1] ?? '';
+const decoded = current ? decodeURIComponent(current) : '';
+---
+<div class="filter-bar">
+  <a class={`filter-chip ${!decoded ? 'is-active' : ''}`} href="/blog">全部</a>
+  {tags.map(([tag, n]) => (
+    <a
+      class={`filter-chip ${decoded === tag ? 'is-active' : ''}`}
+      href={`/tags/${encodeURIComponent(tag)}`}
+    >
+      #{tag}<span class="chip-count">{n}</span>
+    </a>
+  ))}
+</div>

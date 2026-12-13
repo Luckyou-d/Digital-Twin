@@ -1,0 +1,251 @@
+---
+import '../styles/global.css';
+---
+<header class="hero">
+<canvas class="hero-bg" id="heroCanvas" aria-hidden="true"></canvas>
+
+<div class="hero-inner wrap">
+  <div class="avatar-wrap">
+    <div class="avatar">
+      <img src="assets/avatar.jpg" alt="杜航宇的头像">
+    </div>
+    <span class="status"></span>
+  </div>
+
+  <p class="kicker">Student · Builder · Explorer</p>
+  <h1>杜航宇</h1>
+  <p class="en-name">HarveyDu</p>
+  <p class="intro">一个关注AI应用，热爱开发与销售的大三学生</p>
+
+  <div class="tag-row">
+    <span>Agent 应用</span>
+    <span>知识整理</span>
+    <span>市场分析</span>
+  </div>
+
+  <div class="cta-row">
+    <div class="cta-main">
+      <a class="cta" href="#chat">和数字分身聊聊 <span class="arrow">→</span></a>
+      <a class="cta-ghost" href="/blog">看文章</a>
+    </div>
+    <a class="cta-sub" href="#contact">联系方式 ↓</a>
+  </div>
+</div>
+</header>
+
+<script is:inline>
+// ===== 首屏：流动的网络纹理（跟随鼠标）=====
+(function () {
+  var canvas = document.getElementById("heroCanvas");
+  var hero = document.querySelector(".hero");
+  if (!canvas || !hero || !canvas.getContext) return;
+
+  var ctx = canvas.getContext("2d");
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  var W = 0, H = 0;
+  var nodes = [];
+  var pointer = { x: -9999, y: -9999, active: false };
+  var visible = true;
+  var rafId = null;
+
+  var LINK_DIST = 120;      // 节点之间连线阈值
+  var MOUSE_DIST = 210;     // 鼠标吸引半径
+
+  function colors() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    return dark
+      ? { line: "122,167,245", line2: "179,154,255", dot: "179,154,255", mouse: "122,167,245", base: 0.26 }
+      : { line: "91,141,239", line2: "139,92,246", dot: "139,92,246", mouse: "91,141,239", base: 0.22 };
+  }
+
+  function build() {
+    // 密度跟面积走，并夹在合理区间，保证不卡
+    var count = Math.round(Math.min(280, Math.max(110, (W * H) / 5600)));
+    nodes = [];
+    for (var i = 0; i < count; i++) {
+      nodes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: (Math.random() - 0.5) * 0.55,
+        ox: 0,                 // 鼠标挤压偏移
+        oy: 0,
+        r: Math.random() * 1.0 + 0.9,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function resize() {
+    var rect = hero.getBoundingClientRect();
+    W = Math.round(rect.width);
+    H = Math.round(rect.height);
+    if (!W || !H) return;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function step(t) {
+    var c = colors();
+    ctx.clearRect(0, 0, W, H);
+
+    var i, j, n, m, dx, dy, dist, alpha;
+
+    // 1) 更新位置：基础漂移 + 正弦微波动，形成流動感
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      n.x += n.vx;
+      n.y += n.vy;
+
+      // 边界反弹
+      if (n.x < 0 || n.x > W) n.vx *= -1;
+      if (n.y < 0 || n.y > H) n.vy *= -1;
+
+      // 鼠标：排斥，靠近时被推开（弹簧式，带最大位移限制）
+      if (pointer.active) {
+        dx = n.px - pointer.x;
+        dy = n.py - pointer.y;
+        dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < MOUSE_DIST) {
+          var strength = 1 - dist / MOUSE_DIST;
+          var targetR = strength * 115;                       // 最多推开 115px
+          var wantX = (dx / dist) * targetR;
+          var wantY = (dy / dist) * targetR;
+          n.ox += (wantX - n.ox) * 0.09;                      // 平滑弹开
+          n.oy += (wantY - n.oy) * 0.09;
+        } else {
+          n.ox *= 0.94;
+          n.oy *= 0.94;
+        }
+      } else {
+        n.ox *= 0.94;
+        n.oy *= 0.94;
+      }
+
+      n.px = n.x + n.ox + Math.sin(t / 1700 + n.phase) * 7;
+      n.py = n.y + n.oy + Math.cos(t / 2050 + n.phase) * 6;
+    }
+
+    // 2) 节点之间连线
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      for (j = i + 1; j < nodes.length; j++) {
+        m = nodes[j];
+        dx = n.px - m.px;
+        dy = n.py - m.py;
+        dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < LINK_DIST) {
+          alpha = (1 - dist / LINK_DIST) * c.base * 0.5;
+          ctx.strokeStyle = "rgba(" + c.line + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(n.px, n.py);
+          ctx.lineTo(m.px, m.py);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 3) 鼠标到附近节点的连线（交互感应）
+    if (pointer.active) {
+      for (i = 0; i < nodes.length; i++) {
+        n = nodes[i];
+        dx = n.px - pointer.x;
+        dy = n.py - pointer.y;
+        dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < MOUSE_DIST) {
+          alpha = (1 - dist / MOUSE_DIST) * 0.32;
+          ctx.strokeStyle = "rgba(" + c.mouse + "," + alpha.toFixed(3) + ")";
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(n.px, n.py);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 4) 节点光点
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      alpha = pointer.active ? 0.34 : 0.28;
+      if (pointer.active) {
+        dx = n.px - pointer.x;
+        dy = n.py - pointer.y;
+        var d2 = Math.sqrt(dx * dx + dy * dy);
+        if (d2 < MOUSE_DIST) alpha = 0.28 + (1 - d2 / MOUSE_DIST) * 0.3;
+      }
+      var rgb = (i % 3 === 0) ? c.line2 : c.dot;
+      ctx.fillStyle = "rgba(" + rgb + "," + alpha.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.arc(n.px, n.py, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function play() {
+    if (rafId === null) rafId = requestAnimationFrame(step);
+  }
+  function pause() {
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  // 鼠标 / 触控位置（监听在 hero 上，canvas 保持 pointer-events: none）
+  function setPointer(e) {
+    var rect = hero.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+    pointer.active = true;
+  }
+  hero.addEventListener("pointermove", setPointer, { passive: true });
+  hero.addEventListener("pointerdown", setPointer, { passive: true });
+  hero.addEventListener("pointerleave", function () { pointer.active = false; });
+
+  // 尺寸变化（防抖）
+  var rt = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { resize(); drawOnce(); }, 160);
+  });
+
+  // 滚动出屏 / 切后台 → 暂停，省电
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !reduceMotion) play(); else pause();
+    }, { threshold: 0 }).observe(hero);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause();
+    else if (visible && !reduceMotion) play();
+  });
+
+  function drawOnce() {
+    if (!W || !H) return;
+    var saved = rafId;
+    cancelAnimationFrame(saved);
+    rafId = null;
+    step(0);
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  resize();
+
+  if (reduceMotion) {
+    // 尊重系统「减少动态效果」：只画一帧静态网络
+    drawOnce();
+  } else {
+    play();
+  }
+})();
+
+</script>

@@ -1,0 +1,21 @@
+---
+import PostCard from './PostCard.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+---
+<section class="section">
+  <div class="latest-head">
+    <div>
+      <p class="section-kicker">Latest</p>
+      <h2 class="section-title">最近写的</h2>
+    </div>
+    <a class="latest-more" href="/blog">全部文章 →</a>
+  </div>
+
+  <div class="latest-list">
+    {posts.map((post) => <PostCard post={post} compact />)}
+  </div>
+</section>

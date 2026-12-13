@@ -1,0 +1,338 @@
+---
+import '../styles/global.css';
+---
+<section class="section" id="chat">
+  <p class="section-kicker">Digital Twin</p>
+  <h2 class="section-title">数字分身 · 来聊聊</h2>
+  <div class="chat">
+    <div class="chat-head">
+      <span class="dot"></span>
+      <div>
+        <div class="who">杜航宇的数字分身</div>
+        <div class="sub">基于他本人信息训练的「电子版」，在线中</div>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg bot">你好呀！我是主人的数字分身 🤖<br>想了解他点什么？可以点下面的快捷问题，或者直接问我都可以哦～</div>
+    </div>
+    <div class="quick" id="quick">
+      <button>你现在准备做什么？</button>
+      <button>你有什么作品项目？</button>
+      <button>怎么与你合作交流？</button>
+    </div>
+    <div class="chat-input">
+      <input id="chatInput" type="text" placeholder="输入你的问题…" maxlength="200">
+      <button id="sendBtn">发送</button>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+
+(function () {
+  // ===== 数字分身知识库（基于杜航宇本人的信息）=====
+  var knowledge = [
+    {
+      keys: ["你好", "嗨", "hi", "hello", "hey", "在吗", "在么", "哈喽"],
+      reply: "你好呀！我是杜航宇的数字分身 🤖\n想了解他点什么？可以点下面的快捷问题，或者随便问～"
+    },
+    {
+      keys: ["你是谁", "数字分身", "分身", "介绍一下自己", "你是什么"],
+      reply: "我是杜航宇（HarveyDU）的数字分身，替他在主页上接待访客。\n你可以问我他是谁、最近在做什么、怎么联系他，也可以随便聊聊。"
+    },
+    {
+      keys: ["准备做", "最近", "忙什么", "在干嘛", "计划", "目标", "打算", "下一步"],
+      reply: "他最近在整理自己的项目，也在用 AI 开发一些有趣的功能。\n整体是边做边整理，把想法变成能拿得出手的东西。"
+    },
+    {
+      keys: ["作品", "项目", "做了什么", "做出来", "成果", "项目经历"],
+      reply: "现在最直接能看到的，就是你正在看的这个主页，里面这个数字分身也算一个。\n其他项目他还在整理中，具体可以让他本人给你讲讲。"
+    },
+    {
+      keys: ["合作", "交流", "联系", "怎么找你", "联系方式", "认识一下", "聊聊"],
+      reply: "想交流合作的话，看页面底部有邮箱 / 微信。\n他对 AI 应用、知识整理、市场分析都很感兴趣，欢迎带着具体想法来聊 —— 聊项目、聊趋势、聊梗都行。"
+    },
+    {
+      keys: ["兴趣", "爱好", "喜欢", "平时", "玩什么"],
+      reply: "AI 应用、听歌、玩游戏、旅行。\n属于「研究型 + 体验型」选手：白天研究 AI，晚上听歌打游戏，放假就往外跑。"
+    },
+    {
+      keys: ["特点", "幽默", "梗", "记忆点", "有趣", "性格"],
+      reply: "他自己盖章认证的特点：幽默细胞发达，很有梗。\n聊天基本不会冷场，属于「技术里最会讲段子的，段子里最懂技术的」那一挂。"
+    },
+    {
+      keys: ["擅长", "关心", "方向", "会什么", "能力", "技能"],
+      reply: "他擅长总结知识，长期关注三个方向：市场里的 AI 应用、售前工程、内容表达。\n简单说：把东西看明白、讲清楚。"
+    },
+    {
+      keys: ["身份", "职业", "学生", "几年级", "学什么", "专业"],
+      reply: "大三学生，来自湖北十堰，也可以叫他 HarveyDU。\n现在处在「探索期」，一边整理自己的项目，一边用 AI 做点有趣的东西。"
+    },
+    {
+      keys: ["介绍", "关于你", "关于他", "总结", "简单说"],
+      reply: "杜航宇，大三学生，来自湖北十堰，也可以叫 HarveyDU。\n最近在整理自己的项目，用 AI 开发一些有趣的功能。\n擅长总结知识，长期关注市场里的 AI 应用、售前工程、内容表达。"
+    }
+  ];
+
+  var fallbacks = [
+    "这个问题有点超纲了，我还没学会 😅\n要不换个问法？比如：「你最近在忙什么」「有什么作品」「怎么合作」。",
+    "哈哈，这个问题把数字分身问住了。\n你可以试试问他：「你最近在做什么」「有什么作品」「怎么合作」，这几个我比较熟～",
+    "我还在学习期，暂时接不住这个问题 🙈\n不过他本人擅长知识整理，这个问题记下了，回头转告他。"
+  ];
+  var fi = 0;
+
+  // ============================================================
+  // 真实大模型配置（经由 Cloudflare Worker 调用 opencode-go 的 DeepSeek）
+  //
+  // API_ENDPOINT = 你的 Worker 地址（到 .workers.dev 为止，不写 /api/chat）
+  // API Key 存在 Worker 的 Secret 里，本页面源码不含任何 Key。
+  //
+  // enabled=true  → 走真实模型；改成 false 则回退到关键词匹配。
+  // ============================================================
+  // 走同域名下的 /api/chat，由 vercel.json 在服务端转发到 Worker。
+  // 这样浏览器只看到 harveydu.top，可避开 workers.dev 在国内被污染的问题。
+  var API_ENDPOINT = "";
+
+  function resolveProxy() {
+    var ep = (API_ENDPOINT || "").trim();
+    if (ep) return ep.replace(/\/$/, "") + "/api/chat";
+    // 部署在网页上（http/https）时，用同域名相对路径
+    if (location.protocol === "http:" || location.protocol === "https:") return "/api/chat";
+    return "";
+  }
+
+  var LLM = {
+    enabled: true,                              // ← false 则回到关键词匹配
+    proxy: resolveProxy(),
+    model: "deepseek-v4.1-flash",               // opencode-go 上的 DeepSeek（快速版）
+    system: "你是杜航宇（HarveyDU）的数字分身，替他在个人主页接待访客。\n" +
+      "\n" +
+      "你的任务：\n" +
+      "1) 介绍杜航宇是谁；\n" +
+      "2) 回答与他有关的问题；\n" +
+      "3) 帮访客了解他最近在做什么、做过什么、怎么联系他。\n" +
+      "\n" +
+      "关于杜航宇：\n" +
+      "- 身份：大三学生，来自湖北十堰；也可以叫他 HarveyDU。\n" +
+      "- 最近在做：整理自己的项目，用 AI 开发一些有趣的功能。\n" +
+      "- 擅长/长期关注：擅长总结知识；长期关注市场里的 AI 应用、售前工程、内容表达。\n" +
+      "- 公开联系方式（主页底部有）：邮箱 3452164966@qq.com，微信 OLuckyouO，抖音昵称「我一定早起」。\n" +
+      "\n" +
+      "说话方式：\n" +
+      "- 像朋友之间开玩笑，轻松一点；\n" +
+      "- 简洁、真诚、说人话、不装专家。\n" +
+      "\n" +
+      "边界：\n" +
+      "- 不要编造他没做过的经历；\n" +
+      "- 不要假装知道他没有提供的信息；\n" +
+      "- 不知道就明确说不知道，并建议访客通过联系方式进一步确认。"
+  };
+  var history = []; // 多轮上下文，只带最近 10 条
+
+  var body = document.getElementById("chatBody");
+  var input = document.getElementById("chatInput");
+  var sendBtn = document.getElementById("sendBtn");
+  var quick = document.getElementById("quick");
+
+  function addMsg(text, who) {
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+    return div;
+  }
+
+  function showTyping() {
+    var t = document.createElement("div");
+    t.className = "typing";
+    t.innerHTML = "<span></span><span></span><span></span>";
+    body.appendChild(t);
+    body.scrollTop = body.scrollHeight;
+    return t;
+  }
+
+  function callLLM(text) {
+    var t = showTyping();
+    history.push({ role: "user", content: text });
+
+    var messages = [{ role: "system", content: LLM.system }]
+      .concat(history.slice(-10));
+
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 120000);
+
+    fetch(LLM.proxy, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: LLM.model,
+        messages: messages,
+        temperature: 0.8,
+        stream: false
+      }),
+      signal: controller.signal
+    })
+      .then(function (res) {
+        if (!res.ok) {
+          return res.text().then(function (txt) {
+            throw new Error("HTTP " + res.status + "：" + txt.slice(0, 200));
+          });
+        }
+        return res.json();
+      })
+      .then(function (data) {
+        var reply = data.choices && data.choices[0] &&
+                    data.choices[0].message && data.choices[0].message.content;
+        if (!reply) throw new Error("响应格式异常：" + JSON.stringify(data).slice(0, 200));
+        history.push({ role: "assistant", content: reply });
+        t.remove();
+        addMsg(reply, "bot");
+      })
+      .catch(function (err) {
+        t.remove();
+
+        // 网络层失败：Worker 地址没填、或 Worker 被删/改名
+        if (!LLM.proxy) {
+          addMsg(
+            "⚠️ 还没配置模型服务地址。\n\n" +
+            "打开 index.html，把第 490 行的 API_ENDPOINT 改成你的 Worker 地址，\n" +
+            "形如 https://你的worker名.3452164966.workers.dev",
+            "bot"
+          );
+          return;
+        }
+
+        if (err.name === "TypeError" || /Failed to fetch|NetworkError|Load failed/i.test(err.message)) {
+          // 本地文件（file://）开头：手机浏览器禁止本地页面联网，这是浏览器限制，不是代码问题
+          if (location.protocol === "file:") {
+            addMsg(
+              "⚠️ 当前页面是本地文件（file://）。\n\n" +
+              "手机浏览器不允许本地文件联网，所以无法调用模型。\n" +
+              "电脑上能用、手机上不行，就是这个原因。\n\n" +
+              "解决办法：把页面放到一个网页地址上（如 Cloudflare Pages），\n" +
+              "手机和电脑都打开那个网址，就能正常聊天了。",
+              "bot"
+            );
+            return;
+          }
+
+          addMsg(
+            "⚠️ 连不上模型服务。\n\n" +
+            "请先确认 Worker 还活着：浏览器直接打开\n" + LLM.proxy.replace(/\/api\/chat$/, "") + "\n" +
+            "正常应看到「数字分身 Worker 运行中 ✓」。\n\n" +
+            "如果打开是报错，去 Cloudflare 看 Worker 还在不在、地址有没有变。",
+            "bot"
+          );
+          return;
+        }
+
+        var msg = "⚠️ 调用模型失败。\n";
+        if (err.name === "AbortError") {
+          msg += "原因：请求超时（120 秒）。";
+        } else if (/429|usage limit|quota|额度/i.test(err.message)) {
+          addMsg(
+            "数字分身暂时在休息 😴\n" +
+            "模型额度用完了，过两天再来找它聊吧～\n\n" +
+            "（想先了解他，可以直接看页面上的内容，或走底部的联系方式）",
+            "bot"
+          );
+          return;
+        } else {
+          msg += "详情：" + err.message;
+        }
+        addMsg(msg, "bot");
+      })
+      .finally(function () { clearTimeout(timer); });
+  }
+
+  function answer(text) {
+    // 已开启真实模型 → 走本地代理
+    if (LLM.enabled) {
+      callLLM(text);
+      return;
+    }
+
+    // 未配置 → 关键词匹配兜底（原有逻辑，保持不变）
+    var t = showTyping();
+    var q = text.toLowerCase();
+    var reply = null;
+    for (var i = 0; i < knowledge.length; i++) {
+      var item = knowledge[i];
+      for (var j = 0; j < item.keys.length; j++) {
+        if (q.indexOf(item.keys[j]) !== -1) { reply = item.reply; break; }
+      }
+      if (reply) break;
+    }
+    if (!reply) { reply = fallbacks[fi % fallbacks.length]; fi++; }
+
+    setTimeout(function () {
+      t.remove();
+      addMsg(reply, "bot");
+    }, 500 + Math.random() * 500);
+  }
+
+  function send() {
+    var text = input.value.trim();
+    if (!text) return;
+    addMsg(text, "user");
+    input.value = "";
+    answer(text);
+  }
+
+  sendBtn.addEventListener("click", send);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") send();
+  });
+
+  quick.addEventListener("click", function (e) {
+    if (e.target.tagName === "BUTTON") {
+      var text = e.target.textContent;
+      addMsg(text, "user");
+      answer(text);
+    }
+  });
+
+  // ===== 联系方式：点击复制 =====
+  Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var text = btn.getAttribute("data-copy");
+      var hint = btn.querySelector(".hint");
+
+      function done() {
+        hint.textContent = "已复制";
+        hint.classList.add("done");
+        setTimeout(function () {
+          hint.textContent = "复制";
+          hint.classList.remove("done");
+        }, 1600);
+      }
+
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        if (ok) { done(); }
+        else { hint.textContent = "请手动复制"; }
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+    });
+  });
+})();
+
+
+</script>

@@ -1,0 +1,39 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Footer from '../../../components/Footer.astro';
+import PostCard from '../../../components/PostCard.astro';
+import TagFilter from '../../../components/TagFilter.astro';
+import { getCollection } from 'astro:content';
+import { POST_TYPES } from '../../../content.config';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return POST_TYPES
+    .map((type) => ({ type, posts: posts.filter((p) => p.data.type === type) }))
+    .filter((g) => g.posts.length > 0)
+    .map(({ type, posts }) => ({
+      params: { type },
+      props: {
+        type,
+        posts: posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+      },
+    }));
+}
+
+const { type, posts } = Astro.props;
+---
+<Base title={`${type} · 杜航宇`} description={`${type} 列表`}>
+  <main class="wrap">
+    <section class="section list-head">
+      <p class="section-kicker">Type</p>
+      <h2 class="section-title">{type}</h2>
+      <p class="list-count">共 {posts.length} 篇 · <a class="inline-link" href="/blog">看全部</a></p>
+      <TagFilter />
+    </section>
+
+    <div class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title = '杜航宇 · 个人主页',
+  description = '一个关注AI应用，热爱开发与销售的大三学生',
+} = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<script is:inline>
+  (function () {
+    try {
+      var s = localStorage.getItem("theme");
+      var dark = s ? s === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      if (dark) document.documentElement.setAttribute("data-theme", "dark");
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<nav class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-links">
+      <a href="/blog">文章</a>
+      <a href="/#chat">数字分身</a>
+      <a href="/#contact">联系</a>
+    </div>
+  </div>
+</nav>
+<button class="theme-toggle" id="themeToggle" type="button" title="切换深浅色" aria-label="切换深浅色模式">🌙</button>
+<slot />
+<script is:inline>
+// ===== 深色模式切换 =====
+(function () {
+  var KEY = "theme";
+  var root = document.documentElement;
+  var btn = document.getElementById("themeToggle");
+  var dark = root.getAttribute("data-theme") === "dark";
+
+  function render() {
+    if (dark) {
+      root.setAttribute("data-theme", "dark");
+      btn.textContent = "☀️";
+    } else {
+      root.removeAttribute("data-theme");
+      btn.textContent = "🌙";
+    }
+  }
+  render();
+
+  btn.addEventListener("click", function () {
+    dark = !dark;
+    render();
+    try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch (e) {}
+  });
+})();
+
+
+</script>
+</body>
+</html>

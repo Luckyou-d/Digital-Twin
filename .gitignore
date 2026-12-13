@@ -1,7 +1,12 @@
-# 历史备份，不上线不提交
+# 依赖与构建产物
+site/node_modules/
+site/dist/
+site/.astro/
+
+# 本地备份（旧版本、迁移前快照）
 backups/
 
-# Astro 演示（本地预览用，不部署）
+# 本地遗留的演示副本（已被 site/ 取代）
 astro-demo/
 
 # 系统文件

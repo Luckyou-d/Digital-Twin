@@ -1,55 +1,54 @@
-# 杜航宇 · 个人主页 + 数字分身
+# Digital-Twin · 个人主页 + 博客 + 数字分身
 
-双击 `index.html` 即可使用，聊天由真实大模型（DeepSeek）回答。
+线上地址：https://harveydu.top
+
+## 结构
 
 ```
-浏览器(index.html)  →  Cloudflare Worker  →  opencode-go / DeepSeek
-                          ↑ API Key 藏在这里，页面源码看不到
+Digital-Twin/
+├── site/          ← Astro 博客（Vercel 的 Root Directory）
+│   ├── src/content/posts/   ★ 写文章只改这里
+│   ├── src/pages/           路由
+│   ├── src/components/      组件
+│   └── vercel.json          /api/chat 转发到 Cloudflare Worker
+├── legacy/        ← 旧的静态版主页（回退用，不部署）
+├── cloudflare/    ← Worker 源码（聊天的后端）
+├── docs/          ← 原始素材与笔记
+└── backups/       ← 本地快照（未提交）
 ```
 
-## 文件说明
+## 本地预览
 
-| 文件 | 作用 |
-|------|------|
-| `index.html` | 页面 + 聊天界面（**双击这个用**） |
-| `assets/avatar.jpg` | 头像 |
-| `cloudflare/worker.js` | 云端代理源码（已部署，留档用） |
-| `cloudflare/部署说明.md` | 部署步骤（重装/换账号时看） |
-
-## 日常使用
-
-双击 `index.html`，直接聊天。无需启动任何服务、无需命令行。
-
-## 可能要改的两个地方
-
-**1. 换 Worker 地址**（比如 Worker 删了重建）
-打开 `index.html`，搜索 `API_ENDPOINT`，改这行：
-
-```js
-var API_ENDPOINT = "https://你自己的worker地址.workers.dev";
+```bash
+cd site
+npm install
+npm run dev        # http://127.0.0.1:4321
 ```
 
-只填到 `.workers.dev` 为止，不要加 `/api/chat`。
+## 写一篇新文章
 
-**2. 改数字分身的说话风格**
-同样在 `index.html` 里，搜索 `system:`，改那段提示词，刷新页面生效。
+在 `site/src/content/posts/` 新建 `.md`：
 
-**3. 换模型**
-改 `cloudflare/worker.js` 里的 `DEFAULT_MODEL` → 重新 Deploy 到 Cloudflare。
-当前用 `deepseek-v4.1-flash`（响应约 2-3 秒）。
+```yaml
+---
+title: 文章标题
+date: 2026-12-20
+type: 长文          # 长文 | 问题卡 | 收录
+tags: [项目复盘]     # 项目复盘 工程判断 架构表达 调试 部署 AI应用 售前 知识管理
+description: 一句话摘要
+draft: false        # 写一半时设 true
+---
 
-## 常见问题
+正文用 Markdown。
+```
 
-| 现象 | 原因 | 解决 |
-|------|------|------|
-| 聊天报 `连不上模型服务` | Worker 被删 / 地址变了 / 断网 | 浏览器直接开 Worker 地址，应显示「数字分身 Worker 运行中 ✓」 |
-| 聊天报 `upstream 401` | Worker 里没有 API Key | Settings → Variables and Secrets → 加 Secret `OPENCODE_API_KEY` → 点 Deploy |
-| 聊天报 `upstream 4xx` 其它 | 模型名不对 | 改 `worker.js` 的 `DEFAULT_MODEL` 重新部署 |
-| 完全没反应 | 页面脚本被拦 | F12 看 Console 报错 |
+保存后列表、标签页、类型页全部自动更新。
 
-## 以后要公开部署
+## 技术栈
 
-1. **加白名单**：Worker → Settings → 加 Text 变量 `ALLOWED_ORIGINS`，填正式域名
-   （⚠️ 不要填 `null`，本地双击打开时 Origin 就是 `null`，会被锁在门外）
-2. **传页面**：`index.html` + `assets/` 传到 GitHub Pages / Cloudflare Pages
-3. 页面源码里没有 Key，可以安全公开
+| 层 | 用什么 |
+|---|---|
+| 站点 | Astro 5（静态生成） |
+| 托管 | Vercel（自定义域名 harveydu.top） |
+| 聊天后端 | Cloudflare Worker → opencode-go / DeepSeek |
+| DNS | Cloudflare |

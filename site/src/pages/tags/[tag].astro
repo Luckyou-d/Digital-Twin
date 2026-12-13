@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import PostCard from '../../components/PostCard.astro';
+import TagFilter from '../../components/TagFilter.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const tags = new Set<string>();
+  posts.forEach((p) => p.data.tags.forEach((t) => tags.add(t)));
+
+  return [...tags].map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      posts: posts
+        .filter((p) => p.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+<Base title={`#${tag} · 杜航宇`} description={`标签 ${tag} 下的文章`}>
+  <main class="wrap">
+    <section class="section list-head">
+      <p class="section-kicker">Tag</p>
+      <h2 class="section-title">#{tag}</h2>
+      <p class="list-count">共 {posts.length} 篇 · <a class="inline-link" href="/blog">看全部</a></p>
+      <TagFilter />
+    </section>
+
+    <div class="post-list">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+  </main>
+  <Footer />
+</Base>
