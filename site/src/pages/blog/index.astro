@@ -69,6 +69,42 @@ const counts = POST_TYPES.map((t) => ({
     return indexPromise;
   }
 
+  // ---------- 关键词高亮 ----------
+  var HL_SEL = ".post-title, .post-desc, .post-tag";
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function tokensOf(q) {
+    return q.split(/\s+/).filter(function (t) { return t.length > 0; });
+  }
+
+  function paint(el, tokens) {
+    if (el.__orig == null) el.__orig = el.textContent;
+    var text = el.__orig;
+    if (!tokens.length) { el.textContent = text; return; }
+    var re = new RegExp(tokens.map(escRe).join("|"), "gi");
+    var out = "", last = 0, m, hit = false;
+    while ((m = re.exec(text)) !== null) {
+      if (!m[0]) { re.lastIndex++; continue; }
+      hit = true;
+      out += esc(text.slice(last, m.index)) + '<mark class="search-hit">' + esc(m[0]) + "</mark>";
+      last = m.index + m[0].length;
+    }
+    if (!hit) { el.textContent = text; return; }
+    el.innerHTML = out + esc(text.slice(last));
+  }
+
+  function paintAll(tokens) {
+    cards.forEach(function (card) {
+      [].forEach.call(card.querySelectorAll(HL_SEL), function (el) { paint(el, tokens); });
+    });
+  }
+  // ---------- /高亮 ----------
+
   function apply(slugs) {
     var shown = 0;
     cards.forEach(function (card) {
@@ -86,20 +122,24 @@ const counts = POST_TYPES.map((t) => ({
 
     if (!q) {
       apply(null);
+      paintAll([]);
       hint.textContent = "";
       return;
     }
 
     timer = setTimeout(function () {
       loadIndex().then(function (index) {
+        var tokens = tokensOf(q);
         if (!index || typeof window.dgRetrieve !== "function") {
           // 索引不可用时退化为标题/描述模糊匹配
+          var ql = q.toLowerCase();
           var shown = 0;
           cards.forEach(function (card) {
-            var hit = card.textContent.toLowerCase().indexOf(q.toLowerCase()) !== -1;
+            var hit = card.textContent.toLowerCase().indexOf(ql) !== -1;
             card.style.display = hit ? "" : "none";
             if (hit) shown++;
           });
+          paintAll(tokens);
           hint.textContent = shown ? "命中 " + shown + " 篇" : "没找到，换个词试试";
           return;
         }
@@ -107,6 +147,7 @@ const counts = POST_TYPES.map((t) => ({
         var slugs = [];
         hits.forEach(function (h) { if (slugs.indexOf(h.slug) === -1) slugs.push(h.slug); });
         var shown = apply(slugs);
+        paintAll(tokens);
         hint.textContent = shown ? "命中 " + shown + " 篇" : "没找到，换个词试试";
       });
     }, 220);
@@ -114,7 +155,12 @@ const counts = POST_TYPES.map((t) => ({
 
   // ESC 清空
   input.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { input.value = ""; apply(null); hint.textContent = ""; }
+    if (e.key === "Escape") {
+      input.value = "";
+      apply(null);
+      paintAll([]);
+      hint.textContent = "";
+    }
   });
 })();
 </script>

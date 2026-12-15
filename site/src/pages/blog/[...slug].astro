@@ -84,6 +84,35 @@ const older = i < all.length - 1 ? all[i + 1] : null;
           </a>
         ) : <span />}
       </nav>
+
+      <script is:inline>
+      (function () {
+        var links = [].slice.call(document.querySelectorAll(".toc a"));
+        if (!links.length) return;
+        var targets = links.map(function (a) {
+          var id = a.getAttribute("href").slice(1);
+          try { id = decodeURIComponent(id); } catch (e) {}
+          return document.getElementById(id);
+        });
+        var ticking = false;
+        function update() {
+          ticking = false;
+          var active = 0;
+          for (var i = 0; i < targets.length; i++) {
+            if (targets[i] && targets[i].getBoundingClientRect().top <= 120) active = i;
+          }
+          for (var j = 0; j < links.length; j++) {
+            links[j].classList.toggle("is-active", j === active);
+          }
+        }
+        function onScroll() {
+          if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        update();
+      })();
+      </script>
     </article>
 
     <Chat

@@ -767,12 +767,20 @@ html[data-theme="dark"] .prose pre { background: #1b2138; }
 .toc li { margin: 5px 0; }
 .toc li.is-sub { padding-left: 14px; }
 .toc a {
+  display: inline-block;
   font-size: 13px;
   color: var(--ink-soft);
   text-decoration: none;
-  transition: color .15s ease;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid transparent;
+  transition: color .15s ease, border-color .15s ease;
 }
 .toc a:hover { color: var(--purple); }
+.toc a.is-active {
+  color: var(--purple);
+  border-left-color: var(--purple);
+  font-weight: 600;
+}
 
 /* 详情页徽章位置 */
 .article-head .post-type { margin-bottom: 12px; }
@@ -995,4 +1003,17 @@ html[data-theme="dark"] .nav-links a.nav-chat:hover { background: #8b5cf6; color
 @media (max-width: 560px) {
   .post-nav { grid-template-columns: 1fr; }
   .post-nav-item.is-next { text-align: left; }
+}
+
+/* ===== 搜索命中高亮 ===== */
+mark.search-hit {
+  background: rgba(139, 92, 246, 0.18);
+  color: var(--purple);
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+html[data-theme="dark"] mark.search-hit {
+  background: rgba(179, 154, 255, 0.24);
+  color: #c9b6ff;
 }
