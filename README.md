@@ -51,4 +51,5 @@ draft: false        # 写一半时设 true
 | 站点 | Astro 5（静态生成） |
 | 托管 | Vercel（自定义域名 harveydu.top） |
 | 聊天后端 | Cloudflare Worker → opencode-go / DeepSeek |
+| 文章检索 | 构建时生成 `/search-index.json`，前端 `public/retrieval.js` 本地打分（无需向量库）|
 | DNS | Cloudflare |

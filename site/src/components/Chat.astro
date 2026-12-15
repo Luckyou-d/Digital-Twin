@@ -9,7 +9,7 @@ import '../styles/global.css';
       <span class="dot"></span>
       <div>
         <div class="who">杜航宇的数字分身</div>
-        <div class="sub">基于他本人信息训练的「电子版」，在线中</div>
+        <div class="sub">基于他的文章与个人信息回答，在线中</div>
       </div>
     </div>
     <div class="chat-body" id="chatBody">
@@ -26,6 +26,8 @@ import '../styles/global.css';
     </div>
   </div>
 </section>
+
+<script is:inline src="/retrieval.js"></script>
 
 <script is:inline>
 
@@ -129,6 +131,52 @@ import '../styles/global.css';
   };
   var history = []; // 多轮上下文，只带最近 10 条
 
+  // ===== 文章检索（RAG-lite）=====
+  var INDEX_URL = "/search-index.json";
+  var indexPromise = null;
+
+  function loadIndex() {
+    if (indexPromise) return indexPromise;
+    indexPromise = fetch(INDEX_URL, { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; }); // 索引挂了就退化成纯人设
+    return indexPromise;
+  }
+
+  var RULES = [
+    "回答规则：",
+    "- 有【原文片段】时，优先依据片段回答，并注明出自哪篇文章（写成《标题》）。",
+    "- 片段里没有的内容不要编造；直接说「这个他没写过 / 我不确定」，并建议看主页或走联系方式。",
+    "- 【他写过的文章】只用来回答「写过什么」，不要虚构不存在的标题。",
+    "- 引用原文时用简短转述，不要整段复制。"
+  ].join("\n");
+
+  function composeSystem(index, query) {
+    var parts = [LLM.system];
+
+    if (index && index.posts && index.posts.length) {
+      var list = index.posts.map(function (p) {
+        var tags = (p.tags || []).map(function (t) { return "#" + t; }).join(" ");
+        return "- 《" + p.title + "》（" + p.type + (tags ? "，" + tags : "") + "）";
+      }).join("\n");
+      parts.push("【他写过的文章】\n" + list);
+    }
+
+    var hits = [];
+    if (index && typeof window.dgRetrieve === "function") {
+      hits = window.dgRetrieve(query, index, { limit: 3, perPost: 2 }) || [];
+    }
+    if (hits.length) {
+      var mats = hits.map(function (h, i) {
+        return "[" + (i + 1) + "] 出处：《" + h.title + "》 · " + h.section + "\n" + h.text.slice(0, 900);
+      }).join("\n\n");
+      parts.push("【原文片段】\n" + mats);
+    }
+
+    parts.push(RULES);
+    return { system: parts.join("\n\n"), hits: hits };
+  }
+
   var body = document.getElementById("chatBody");
   var input = document.getElementById("chatInput");
   var sendBtn = document.getElementById("sendBtn");
@@ -156,7 +204,14 @@ import '../styles/global.css';
     var t = showTyping();
     history.push({ role: "user", content: text });
 
-    var messages = [{ role: "system", content: LLM.system }]
+    loadIndex().then(function (index) {
+      var composed = composeSystem(index, text);
+      sendRequest(t, composed);
+    });
+  }
+
+  function sendRequest(t, composed) {
+    var messages = [{ role: "system", content: composed.system }]
       .concat(history.slice(-10));
 
     var controller = new AbortController();
@@ -189,6 +244,14 @@ import '../styles/global.css';
         if (!reply) throw new Error("响应格式异常：" + JSON.stringify(data).slice(0, 200));
         history.push({ role: "assistant", content: reply });
         t.remove();
+
+        var titles = [];
+        (composed.hits || []).forEach(function (h) {
+          if (titles.indexOf(h.title) === -1) titles.push(h.title);
+        });
+        if (titles.length) {
+          reply += "\n\n参考：" + titles.map(function (x) { return "《" + x + "》"; }).join("");
+        }
         addMsg(reply, "bot");
       })
       .catch(function (err) {
