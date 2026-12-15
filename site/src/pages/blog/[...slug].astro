@@ -21,7 +21,8 @@ const fmt = (d: Date) =>
 const typeClass =
   type === '问题卡' ? 'is-note' : type === '收录' ? 'is-pick' : 'is-essay';
 
-const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+// 目录只收 H2：结构清楚，不会被小节撑爆
+const toc = headings.filter((h) => h.depth === 2);
 ---
 <Base title={`${title} · 杜航宇`} description={description}>
   <main class="wrap article-wrap">
