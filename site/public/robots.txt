@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://harveydu.top/sitemap-index.xml

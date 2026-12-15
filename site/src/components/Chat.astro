@@ -1,24 +1,49 @@
 ---
 import '../styles/global.css';
+
+interface Props {
+  /** 当前文章 slug：有值时分身会优先引用这篇文章 */
+  slug?: string;
+  /** 当前文章标题 */
+  postTitle?: string;
+  kicker?: string;
+  heading?: string;
+  greeting?: string;
+  quick?: string[];
+}
+
+const {
+  slug = '',
+  postTitle = '',
+  kicker = 'Digital Twin',
+  heading = '数字分身 · 来聊聊',
+  greeting = '你好呀！我是主人的数字分身 🤖<br>想了解他点什么？可以点下面的快捷问题，或者直接问我都可以哦～',
+  quick = ['你现在准备做什么？', '你有什么作品项目？', '怎么与你合作交流？'],
+} = Astro.props;
 ---
-<section class="section" id="chat">
-  <p class="section-kicker">Digital Twin</p>
-  <h2 class="section-title">数字分身 · 来聊聊</h2>
+<section
+  class="section"
+  id="chat"
+  data-chat-slug={slug}
+  data-chat-title={postTitle}
+>
+  <p class="section-kicker">{kicker}</p>
+  <h2 class="section-title">{heading}</h2>
   <div class="chat">
     <div class="chat-head">
       <span class="dot"></span>
       <div>
         <div class="who">杜航宇的数字分身</div>
-        <div class="sub">基于他的文章与个人信息回答，在线中</div>
+        <div class="sub">
+          {slug ? '正在读这篇，可以就它提问' : '基于他的文章与个人信息回答，在线中'}
+        </div>
       </div>
     </div>
     <div class="chat-body" id="chatBody">
-      <div class="msg bot">你好呀！我是主人的数字分身 🤖<br>想了解他点什么？可以点下面的快捷问题，或者直接问我都可以哦～</div>
+      <div class="msg bot" set:html={greeting} />
     </div>
     <div class="quick" id="quick">
-      <button>你现在准备做什么？</button>
-      <button>你有什么作品项目？</button>
-      <button>怎么与你合作交流？</button>
+      {quick.map((q) => <button>{q}</button>)}
     </div>
     <div class="chat-input">
       <input id="chatInput" type="text" placeholder="输入你的问题…" maxlength="200">
@@ -154,6 +179,10 @@ import '../styles/global.css';
   function composeSystem(index, query) {
     var parts = [LLM.system];
 
+    if (POST_SLUG) {
+      parts.push("【访客正在读的文章】《" + POST_TITLE + "》\n如果问题和这篇文章有关，优先围绕它回答，可以补充其他相关文章作为对比。");
+    }
+
     if (index && index.posts && index.posts.length) {
       var list = index.posts.map(function (p) {
         var tags = (p.tags || []).map(function (t) { return "#" + t; }).join(" ");
@@ -164,7 +193,11 @@ import '../styles/global.css';
 
     var hits = [];
     if (index && typeof window.dgRetrieve === "function") {
-      hits = window.dgRetrieve(query, index, { limit: 3, perPost: 2 }) || [];
+      hits = window.dgRetrieve(query, index, {
+        limit: 3,
+        perPost: 2,
+        preferSlug: POST_SLUG || undefined
+      }) || [];
     }
     if (hits.length) {
       var mats = hits.map(function (h, i) {
@@ -175,6 +208,33 @@ import '../styles/global.css';
 
     parts.push(RULES);
     return { system: parts.join("\n\n"), hits: hits };
+  }
+
+  // ===== 上下文：当前文章（文章页内嵌时才有值）=====
+  var chatRoot = document.getElementById("chat");
+  var POST_SLUG = (chatRoot && chatRoot.getAttribute("data-chat-slug")) || "";
+  var POST_TITLE = (chatRoot && chatRoot.getAttribute("data-chat-title")) || "";
+
+  // ===== 每日提问限额 =====
+  var QUOTA_KEY = "dg_chat_quota";
+  var DAILY_LIMIT = 30;
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+  }
+
+  function quotaUsed() {
+    try {
+      var o = JSON.parse(localStorage.getItem(QUOTA_KEY) || "{}");
+      return o.date === todayStr() ? (o.n || 0) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function quotaBump() {
+    try {
+      localStorage.setItem(QUOTA_KEY, JSON.stringify({ date: todayStr(), n: quotaUsed() + 1 }));
+    } catch (e) {}
   }
 
   var body = document.getElementById("chatBody");
@@ -340,6 +400,17 @@ import '../styles/global.css';
   function send() {
     var text = input.value.trim();
     if (!text) return;
+
+    if (quotaUsed() >= DAILY_LIMIT) {
+      addMsg(
+        "今天已经聊了 " + DAILY_LIMIT + " 轮啦，数字分身先歇一会儿 😴\n" +
+        "明天再来，或者直接看页面上的文章、走底部的联系方式。",
+        "bot"
+      );
+      return;
+    }
+
+    quotaBump();
     addMsg(text, "user");
     input.value = "";
     answer(text);

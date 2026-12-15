@@ -845,6 +845,16 @@ html[data-theme="dark"] .toc { background: #1b2138; }
   background: var(--blue);
 }
 /* 数字分身：紫底 */
+.nav-links a.nav-tags {
+  color: #3fa88a;
+  border-color: rgba(63, 168, 138, 0.32);
+  background: rgba(63, 168, 138, 0.10);
+}
+.nav-links a.nav-tags:hover {
+  color: #fff;
+  border-color: transparent;
+  background: #3fa88a;
+}
 .nav-links a.nav-chat {
   color: var(--purple);
   border-color: rgba(139, 92, 246, 0.35);
@@ -921,5 +931,73 @@ html[data-theme="dark"] .toc { background: #1b2138; }
 html[data-theme="dark"] .nav-links a { background: #1b2138; border-color: #2b3350; }
 html[data-theme="dark"] .nav-links a.nav-blog { background: rgba(91,141,239,.16); border-color: rgba(91,141,239,.35); color: #8fb4ff; }
 html[data-theme="dark"] .nav-links a.nav-chat { background: rgba(139,92,246,.18); border-color: rgba(139,92,246,.35); color: #bfa4ff; }
+html[data-theme="dark"] .nav-links a.nav-tags { background: rgba(63,168,138,.16); border-color: rgba(63,168,138,.34); color: #6fd0b0; }
+html[data-theme="dark"] .nav-links a.nav-tags:hover { background: #3fa88a; color: #fff; border-color: transparent; }
 html[data-theme="dark"] .nav-links a.nav-blog:hover { background: #5b8def; color: #fff; border-color: transparent; }
 html[data-theme="dark"] .nav-links a.nav-chat:hover { background: #8b5cf6; color: #fff; border-color: transparent; }
+
+/* ===== 站内搜索 ===== */
+.search-box {
+  position: relative;
+  margin-top: 16px;
+  max-width: 420px;
+}
+.search-box input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-family: inherit;
+  background: var(--white);
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s ease;
+}
+.search-box input:focus { border-color: var(--purple); }
+.search-box input::placeholder { color: #a9b0c7; }
+.search-hint {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+/* ===== 文章元信息 / 上下篇 ===== */
+.meta-dot { opacity: .45; }
+
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 44px 0 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.post-nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  text-decoration: none;
+  transition: all .15s ease;
+}
+.post-nav-item:hover {
+  border-color: rgba(139, 92, 246, 0.4);
+  transform: translateY(-2px);
+}
+.post-nav-item.is-next { text-align: right; }
+.post-nav-label { font-size: 11px; color: var(--ink-soft); letter-spacing: .5px; }
+.post-nav-title { font-size: 13px; color: var(--ink); line-height: 1.5; }
+.post-nav-item:hover .post-nav-title { color: var(--purple); }
+
+@media (max-width: 560px) {
+  .post-nav { grid-template-columns: 1fr; }
+  .post-nav-item.is-next { text-align: left; }
+}

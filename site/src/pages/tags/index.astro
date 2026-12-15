@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import Footer from '../../components/Footer.astro';
+import { sortedPosts } from '../../utils/post-meta';
+
+const posts = await sortedPosts();
+
+const counts = new Map<string, number>();
+for (const p of posts) {
+  for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+}
+const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+const types = ['长文', '问题卡', '收录'] as const;
+const typeCounts = types
+  .map((t) => ({ type: t, n: posts.filter((p) => p.data.type === t).length }))
+  .filter((x) => x.n > 0);
+---
+<Base title="标签 · 杜航宇" description="按主题浏览所有文章">
+  <main class="wrap">
+    <section class="section list-head">
+      <p class="section-kicker">Tags</p>
+      <h2 class="section-title">按主题看</h2>
+      <p class="list-count">
+        共 {posts.length} 篇 · {tags.length} 个主题 ·
+        <a class="inline-link" href="/blog">看全部</a>
+      </p>
+    </section>
+
+    <div class="tag-cloud">
+      {tags.map(([tag, n]) => (
+        <a class="tag-cloud-item" href={`/tags/${encodeURIComponent(tag)}`}>
+          <span class="tag-cloud-name">#{tag}</span>
+          <span class="tag-cloud-count">{n}</span>
+        </a>
+      ))}
+    </div>
+
+    <section class="section">
+      <p class="section-kicker">Types</p>
+      <h2 class="section-title">按体裁看</h2>
+      <div class="type-bar">
+        {typeCounts.map(({ type, n }) => (
+          <a class="type-chip" href={`/blog/type/${encodeURIComponent(type)}`}>
+            {type}<span class="chip-count">{n}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .tag-cloud-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    text-decoration: none;
+    transition: all .15s ease;
+  }
+  .tag-cloud-item:hover {
+    border-color: rgba(139, 92, 246, 0.4);
+    background: var(--purple-light);
+    transform: translateY(-2px);
+  }
+  .tag-cloud-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .tag-cloud-item:hover .tag-cloud-name { color: var(--purple); }
+  .tag-cloud-count { font-size: 11px; color: var(--ink-soft); }
+</style>

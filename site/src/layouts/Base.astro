@@ -4,11 +4,18 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
 }
 const {
   title = '杜航宇 · 个人主页',
   description = '一个关注AI应用，热爱开发与销售的大三学生',
+  image,
 } = Astro.props;
+
+const site = 'https://harveydu.top';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = site + path;
+const ogImage = site + (image || '/og-default.png');
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -17,8 +24,23 @@ const {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content={description}>
+
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#5b8def">
+
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="杜航宇 · HarveyDu">
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:url" content={canonical}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content={title}>
+<meta name="twitter:description" content={description}>
+<meta name="twitter:image" content={ogImage}>
 <script is:inline>
   (function () {
     try {
@@ -35,6 +57,7 @@ const {
     <div class="nav-links">
       <a class="nav-home" href="/">主页</a>
       <a class="nav-blog" href="/blog">文章</a>
+      <a class="nav-tags" href="/tags">标签</a>
       <a class="nav-chat" href="/#chat">数字分身</a>
       <a class="nav-contact" href="/#contact">联系</a>
     </div>

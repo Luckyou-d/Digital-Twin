@@ -124,6 +124,8 @@
     opts = opts || {};
     var limit = opts.limit || 3;
     var perPost = opts.perPost || 2;
+    var preferSlug = opts.preferSlug || "";
+    var PREFER_BONUS = 25; // 当前文章给足加成，保证它一定进候选
 
     if (!index || !Array.isArray(index.chunks)) return [];
     var terms = termsOf(query);
@@ -139,24 +141,49 @@
 
     var scored = [];
     for (var i = 0; i < index.chunks.length; i++) {
-      var r = scoreChunk(index.chunks[i], terms, nq);
-      if (r.score >= MIN_SCORE) scored.push({ chunk: index.chunks[i], score: r.score });
+      var c0 = index.chunks[i];
+      var r = scoreChunk(c0, terms, nq);
+      var sc = r.score;
+      if (preferSlug && c0.slug === preferSlug && sc > 0) sc += PREFER_BONUS;
+      if (sc >= MIN_SCORE) scored.push({ chunk: c0, score: sc });
     }
-    if (!scored.length) return [];
+    // 没有命中时，若在文章页内（preferSlug）仍要给出当前文章的片段
+    if (!scored.length && !preferSlug) return [];
 
-    scored.sort(function (a, b) { return b.score - a.score; });
-    var floor = scored[0].score * MIN_RATIO;
-    scored = scored.filter(function (x) { return x.score >= floor; });
+    if (scored.length) {
+      scored.sort(function (a, b) { return b.score - a.score; });
+      var floor = scored[0].score * MIN_RATIO;
+      scored = scored.filter(function (x) { return x.score >= floor; });
+    }
 
     // 同一篇文章最多取 perPost 个片段，保证出处多样
-    var picked = [], used = {};
-    for (var j = 0; j < scored.length && picked.length < limit; j++) {
-      var c = scored[j].chunk;
-      used[c.slug] = used[c.slug] || 0;
-      if (used[c.slug] >= perPost) continue;
-      used[c.slug]++;
-      picked.push(c);
+    var picked = [];
+    var used = {};
+
+    function push(chunk) {
+      if (picked.length >= limit) return false;
+      used[chunk.slug] = used[chunk.slug] || 0;
+      if (used[chunk.slug] >= perPost) return false;
+      used[chunk.slug]++;
+      picked.push(chunk);
+      return true;
     }
+
+    // 1) 文章页内提问：当前文章必须有一席之地
+    //    有命中就用命中的；泛问（「这篇讲什么」）就用概述 + 第一个小节兜底
+    if (preferSlug) {
+      var own = scored.filter(function (x) { return x.chunk.slug === preferSlug; });
+      if (own.length) {
+        own.forEach(function (x) { push(x.chunk); });
+      } else {
+        var all = index.chunks.filter(function (c) { return c.slug === preferSlug; });
+        all.slice(0, 2).forEach(push);
+      }
+    }
+
+    // 2) 其余槽位按相关度补
+    for (var k = 0; k < scored.length; k++) push(scored[k].chunk);
+
     return picked;
   }
 

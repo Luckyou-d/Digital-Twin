@@ -21,6 +21,17 @@ const counts = POST_TYPES.map((t) => ({
       <h2 class="section-title">写的东西</h2>
       <p class="list-count">共 {posts.length} 篇 · 持续更新</p>
 
+      <div class="search-box">
+        <input
+          id="postSearch"
+          type="search"
+          placeholder="搜一下：部署 / 售前 / 复盘…"
+          autocomplete="off"
+          aria-label="搜索文章"
+        />
+        <span class="search-hint" id="searchHint"></span>
+      </div>
+
       <div class="type-bar">
         {counts.map(({ type, n }) => (
           <a class="type-chip" href={`/blog/type/${encodeURIComponent(type)}`}>
@@ -32,9 +43,78 @@ const counts = POST_TYPES.map((t) => ({
       <TagFilter />
     </section>
 
-    <div class="post-list">
+    <div class="post-list" id="postList">
       {posts.map((post) => <PostCard post={post} />)}
     </div>
   </main>
   <Footer />
 </Base>
+
+<script is:inline src="/retrieval.js"></script>
+<script is:inline>
+(function () {
+  var input = document.getElementById("postSearch");
+  var list = document.getElementById("postList");
+  var hint = document.getElementById("searchHint");
+  if (!input || !list) return;
+
+  var cards = [].slice.call(list.querySelectorAll(".post-item"));
+  var indexPromise = null;
+
+  function loadIndex() {
+    if (indexPromise) return indexPromise;
+    indexPromise = fetch("/search-index.json", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    return indexPromise;
+  }
+
+  function apply(slugs) {
+    var shown = 0;
+    cards.forEach(function (card) {
+      var hit = !slugs || slugs.indexOf(card.getAttribute("data-slug")) !== -1;
+      card.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    return shown;
+  }
+
+  var timer = null;
+  input.addEventListener("input", function () {
+    var q = input.value.trim();
+    clearTimeout(timer);
+
+    if (!q) {
+      apply(null);
+      hint.textContent = "";
+      return;
+    }
+
+    timer = setTimeout(function () {
+      loadIndex().then(function (index) {
+        if (!index || typeof window.dgRetrieve !== "function") {
+          // 索引不可用时退化为标题/描述模糊匹配
+          var shown = 0;
+          cards.forEach(function (card) {
+            var hit = card.textContent.toLowerCase().indexOf(q.toLowerCase()) !== -1;
+            card.style.display = hit ? "" : "none";
+            if (hit) shown++;
+          });
+          hint.textContent = shown ? "命中 " + shown + " 篇" : "没找到，换个词试试";
+          return;
+        }
+        var hits = window.dgRetrieve(q, index, { limit: 20, perPost: 1 }) || [];
+        var slugs = [];
+        hits.forEach(function (h) { if (slugs.indexOf(h.slug) === -1) slugs.push(h.slug); });
+        var shown = apply(slugs);
+        hint.textContent = shown ? "命中 " + shown + " 篇" : "没找到，换个词试试";
+      });
+    }, 220);
+  });
+
+  // ESC 清空
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { input.value = ""; apply(null); hint.textContent = ""; }
+  });
+})();
+</script>

@@ -15,7 +15,7 @@ const fmt = (d: Date) =>
 const typeClass =
   type === '问题卡' ? 'is-note' : type === '收录' ? 'is-pick' : 'is-essay';
 ---
-<a class={`post-item ${compact ? 'is-compact' : ''}`} href={`/blog/${post.id}`}>
+<a class={`post-item ${compact ? 'is-compact' : ''}`} href={`/blog/${post.id}`} data-slug={post.id}>
   <div class="post-main">
     <div class="post-head">
       <span class={`post-type ${typeClass}`}>{type}</span>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+---
+<Base title="页面不存在 · 杜航宇" description="这个地址没有内容">
+  <main class="wrap notfound">
+    <p class="section-kicker">404</p>
+    <h1 class="nf-title">这个页面不存在</h1>
+    <p class="nf-desc">可能是链接写错了，或者文章改名了。</p>
+
+    <div class="nf-actions">
+      <a class="cta" href="/">回首页</a>
+      <a class="cta-ghost" href="/blog">看文章</a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .notfound {
+    min-height: 62vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+  .nf-title {
+    font-size: clamp(30px, 6vw, 44px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-top: 6px;
+  }
+  .nf-desc {
+    margin-top: 14px;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .nf-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+</style>

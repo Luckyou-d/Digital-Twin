@@ -1,6 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
+import Chat from '../../components/Chat.astro';
+import { readingMinutes, countWords, sortedPosts } from '../../utils/post-meta';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -23,6 +25,15 @@ const typeClass =
 
 // 目录只收 H2：结构清楚，不会被小节撑爆
 const toc = headings.filter((h) => h.depth === 2);
+
+const minutes = readingMinutes(post.body ?? '');
+const words = countWords(post.body ?? '');
+
+// 上下篇（按日期倒序：上篇=更早，下篇=更新）
+const all = await sortedPosts();
+const i = all.findIndex((p) => p.id === post.id);
+const newer = i > 0 ? all[i - 1] : null;
+const older = i < all.length - 1 ? all[i + 1] : null;
 ---
 <Base title={`${title} · 杜航宇`} description={description}>
   <main class="wrap article-wrap">
@@ -34,6 +45,8 @@ const toc = headings.filter((h) => h.depth === 2);
         <h1 class="article-title">{title}</h1>
         <div class="article-meta">
           <time>{fmt(date)}</time>
+          <span class="meta-dot">·</span>
+          <span>{minutes} 分钟 · {words} 字</span>
           {tags.map((t) => (
             <a class="post-tag" href={`/tags/${encodeURIComponent(t)}`}>#{t}</a>
           ))}
@@ -56,7 +69,31 @@ const toc = headings.filter((h) => h.depth === 2);
       <div class="prose">
         <Content />
       </div>
+
+      <nav class="post-nav">
+        {older ? (
+          <a class="post-nav-item" href={`/blog/${older.id}`}>
+            <span class="post-nav-label">← 上一篇</span>
+            <span class="post-nav-title">{older.data.title}</span>
+          </a>
+        ) : <span />}
+        {newer ? (
+          <a class="post-nav-item is-next" href={`/blog/${newer.id}`}>
+            <span class="post-nav-label">下一篇 →</span>
+            <span class="post-nav-title">{newer.data.title}</span>
+          </a>
+        ) : <span />}
+      </nav>
     </article>
+
+    <Chat
+      slug={post.id}
+      postTitle={title}
+      kicker="Ask"
+      heading="就这篇问问分身"
+      greeting={`这篇《${title}》我熟 😄<br>想追问细节、要个总结，或者问它和其他文章的关系，都可以。`}
+      quick={['用三句话总结这篇', '这篇最难的点是什么', '这个结论有反例吗']}
+    />
   </main>
   <Footer />
 </Base>
