@@ -1,4 +1,4 @@
-# Digital-Twin · 个人主页 + 博客 + 数字分身
+# Digital-Twin · 个人博客 + 数字分身
 
 线上地址：https://harveydu.top
 
