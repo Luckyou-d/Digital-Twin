@@ -53,3 +53,22 @@ draft: false        # 写一半时设 true
 | 聊天后端 | Cloudflare Worker → opencode-go / DeepSeek |
 | 文章检索 | 构建时生成 `/search-index.json`，前端 `public/retrieval.js` 本地打分（无需向量库）|
 | DNS | Cloudflare |
+
+
+## 本地收录别人的文章（不进站点）
+
+全文收录只留在本机，**不进博客、不提交、不部署**（`docs/reading/` 已 gitignore）。
+
+```bash
+# 1. 把链接写进 links.txt（一行一个）
+node tools/import-reading.mjs links.txt     # 抓取 → docs/reading/*.md
+
+# 2. 本地搜
+node tools/search-reading.mjs 售前
+node tools/search-reading.mjs "怎么判断系统能力"
+node tools/search-reading.mjs --list
+```
+
+- 导入会自动剥掉导航/目录/评论等外壳，只留正文
+- 抓取失败的链接会跳过并报告，可单独重试
+- 已存在同名文件自动跳过

@@ -12,3 +12,6 @@ astro-demo/
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 本地收录（他人文章全文，只留在本机，不提交不部署）
+docs/reading/
