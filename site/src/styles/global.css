@@ -834,23 +834,23 @@ html[data-theme="dark"] .toc { background: #1b2138; }
   transform: translateY(-1px);
 }
 /* 文章：主入口，蓝底 */
-.nav-links a:nth-child(1) {
+.nav-links a.nav-blog {
   color: var(--blue);
   border-color: rgba(91, 141, 239, 0.35);
   background: var(--blue-light);
 }
-.nav-links a:nth-child(1):hover {
+.nav-links a.nav-blog:hover {
   color: #fff;
   border-color: transparent;
   background: var(--blue);
 }
 /* 数字分身：紫底 */
-.nav-links a:nth-child(2) {
+.nav-links a.nav-chat {
   color: var(--purple);
   border-color: rgba(139, 92, 246, 0.35);
   background: var(--purple-light);
 }
-.nav-links a:nth-child(2):hover {
+.nav-links a.nav-chat:hover {
   color: #fff;
   border-color: transparent;
   background: var(--purple);
@@ -919,7 +919,7 @@ html[data-theme="dark"] .toc { background: #1b2138; }
 }
 
 html[data-theme="dark"] .nav-links a { background: #1b2138; border-color: #2b3350; }
-html[data-theme="dark"] .nav-links a:nth-child(1) { background: rgba(91,141,239,.16); border-color: rgba(91,141,239,.35); color: #8fb4ff; }
-html[data-theme="dark"] .nav-links a:nth-child(2) { background: rgba(139,92,246,.18); border-color: rgba(139,92,246,.35); color: #bfa4ff; }
-html[data-theme="dark"] .nav-links a:nth-child(1):hover { background: #5b8def; color: #fff; border-color: transparent; }
-html[data-theme="dark"] .nav-links a:nth-child(2):hover { background: #8b5cf6; color: #fff; border-color: transparent; }
+html[data-theme="dark"] .nav-links a.nav-blog { background: rgba(91,141,239,.16); border-color: rgba(91,141,239,.35); color: #8fb4ff; }
+html[data-theme="dark"] .nav-links a.nav-chat { background: rgba(139,92,246,.18); border-color: rgba(139,92,246,.35); color: #bfa4ff; }
+html[data-theme="dark"] .nav-links a.nav-blog:hover { background: #5b8def; color: #fff; border-color: transparent; }
+html[data-theme="dark"] .nav-links a.nav-chat:hover { background: #8b5cf6; color: #fff; border-color: transparent; }
