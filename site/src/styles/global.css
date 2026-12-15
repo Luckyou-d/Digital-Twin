@@ -687,10 +687,6 @@ html[data-theme="dark"] .prose pre { background: #1b2138; }
   color: #8a5cf6;
   background: rgba(139, 92, 246, 0.14);
 }
-.post-type.is-pick {
-  color: #3fa88a;
-  background: rgba(63, 168, 138, 0.13);
-}
 
 .post-head {
   display: flex;
@@ -787,7 +783,6 @@ html[data-theme="dark"] .prose pre { background: #1b2138; }
 /* 深色适配 */
 html[data-theme="dark"] .post-type.is-essay { color: #8fb4ff; background: rgba(91,141,239,.18); }
 html[data-theme="dark"] .post-type.is-note  { color: #bfa4ff; background: rgba(139,92,246,.20); }
-html[data-theme="dark"] .post-type.is-pick  { color: #6fd0b0; background: rgba(63,168,138,.18); }
 html[data-theme="dark"] .type-chip,
 html[data-theme="dark"] .toc { background: #1b2138; }
 

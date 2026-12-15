@@ -11,7 +11,7 @@ for (const p of posts) {
 }
 const tags = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-const types = ['长文', '问题卡', '收录'] as const;
+const types = ['长文', '问题卡'] as const;
 const typeCounts = types
   .map((t) => ({ type: t, n: posts.filter((p) => p.data.type === t).length }))
   .filter((x) => x.n > 0);

@@ -6,8 +6,8 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
-    // 体裁：长文 / 问题卡 / 收录
-    type: z.enum(['长文', '问题卡', '收录']).default('长文'),
+    // 体裁：长文 / 问题卡（收录暂未启用，需要时把「收录」加回枚举即可）
+    type: z.enum(['长文', '问题卡']).default('长文'),
     tags: z.array(z.string()).default([]),
     description: z.string().default(''),
     draft: z.boolean().default(false),
@@ -16,4 +16,4 @@ const posts = defineCollection({
 
 export const collections = { posts };
 
-export const POST_TYPES = ['长文', '问题卡', '收录'] as const;
+export const POST_TYPES = ['长文', '问题卡'] as const;

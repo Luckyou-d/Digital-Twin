@@ -13,7 +13,7 @@ const fmt = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
 const typeClass =
-  type === '问题卡' ? 'is-note' : type === '收录' ? 'is-pick' : 'is-essay';
+  type === '问题卡' ? 'is-note' : 'is-essay';
 ---
 <a class={`post-item ${compact ? 'is-compact' : ''}`} href={`/blog/${post.id}`} data-slug={post.id}>
   <div class="post-main">
