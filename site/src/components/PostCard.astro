@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { post, compact = false } = Astro.props;
-const { title, description, date, type, tags, cover } = post.data;
+const { title, description, date, type, tags } = post.data;
 
 const fmt = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
@@ -15,12 +15,7 @@ const fmt = (d: Date) =>
 const typeClass =
   type === '问题卡' ? 'is-note' : 'is-essay';
 ---
-<a class={`post-item ${compact ? 'is-compact' : ''} ${cover ? 'has-cover' : ''}`} href={`/blog/${post.id}`} data-slug={post.id}>
-  {cover && (
-    <div class="post-cover">
-      <img src={cover} alt="" loading="lazy" decoding="async" />
-    </div>
-  )}
+<a class={`post-item ${compact ? 'is-compact' : ''}`} href={`/blog/${post.id}`} data-slug={post.id}>
   <div class="post-main">
     <div class="post-head">
       <span class={`post-type ${typeClass}`}>{type}</span>

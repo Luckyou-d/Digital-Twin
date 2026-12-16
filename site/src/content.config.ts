@@ -10,7 +10,7 @@ const posts = defineCollection({
     type: z.enum(['长文', '问题卡']).default('长文'),
     tags: z.array(z.string()).default([]),
     description: z.string().default(''),
-    cover: z.string().default(''),   // 可选：列表卡片 / 文章头图（图片 URL 或 /assets/xxx.jpg）
+    series: z.string().default(''),  // 可选：所属系列名，同名的文章会串成系列导航
     draft: z.boolean().default(false),
   }),
 });

@@ -3,17 +3,14 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
-  image?: string;
 }
 const {
   title = '杜航宇 · 个人博客',
-  image = '',
 } = Astro.props;
 
 const site = 'https://harveydu.top';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const canonical = site + path;
-const ogImage = image ? (/^https?:\/\//.test(image) ? image : site + image) : '';
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -29,7 +26,6 @@ const ogImage = image ? (/^https?:\/\//.test(image) ? image : site + image) : ''
 <link rel="canonical" href={canonical}>
 <meta property="og:type" content="website">
 <meta property="og:url" content={canonical}>
-{ogImage && <meta property="og:image" content={ogImage} />}
 <script is:inline>
   (function () {
     try {

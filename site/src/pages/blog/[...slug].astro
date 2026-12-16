@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, date, type, tags, cover } = post.data;
+const { title, description, date, type, tags, series } = post.data;
 
 const fmt = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
@@ -29,13 +29,22 @@ const toc = headings.filter((h) => h.depth === 2);
 const minutes = readingMinutes(post.body ?? '');
 const words = countWords(post.body ?? '');
 
-// 上下篇（按日期倒序：上篇=更早，下篇=更新）
+// 上下篇：有 series 就按系列顺序，否则按日期
 const all = await sortedPosts();
 const i = all.findIndex((p) => p.id === post.id);
-const newer = i > 0 ? all[i - 1] : null;
-const older = i < all.length - 1 ? all[i + 1] : null;
+let newer = i > 0 ? all[i - 1] : null;
+let older = i < all.length - 1 ? all[i + 1] : null;
+
+// 系列（同名 series 的文章按日期倒序排：第 1 篇是最新的那篇）
+const seriesPosts = series ? all.filter((p) => p.data.series === series) : [];
+const sIndex = seriesPosts.findIndex((p) => p.id === post.id);
+const inSeries = sIndex >= 0;
+if (inSeries) {
+  older = sIndex > 0 ? seriesPosts[sIndex - 1] : null;
+  newer = sIndex < seriesPosts.length - 1 ? seriesPosts[sIndex + 1] : null;
+}
 ---
-<Base title={`${title} · 杜航宇`} image={cover}>
+<Base title={`${title} · 杜航宇`}>
   <main class="wrap article-wrap">
     <a class="back-link" href="/blog">← 返回文章列表</a>
 
@@ -53,10 +62,23 @@ const older = i < all.length - 1 ? all[i + 1] : null;
         </div>
       </header>
 
-      {cover && (
-        <figure class="article-cover">
-          <img src={cover} alt={title} decoding="async" />
-        </figure>
+      {inSeries && (
+        <aside class="series-box">
+          <div class="series-head">
+            <span class="series-label">系列</span>
+            <span class="series-name">{series}</span>
+            <span class="series-count">第 {sIndex + 1} / {seriesPosts.length} 篇</span>
+          </div>
+          <ol class="series-list">
+            {seriesPosts.map((sp, idx) => (
+              <li class={sp.id === post.id ? 'is-current' : undefined}>
+                <a href={`/blog/${sp.id}`}>
+                  <span class="series-idx">{idx + 1}</span>{sp.data.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </aside>
       )}
 
       {toc.length > 2 && (
