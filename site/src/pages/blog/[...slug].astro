@@ -62,25 +62,6 @@ if (inSeries) {
         </div>
       </header>
 
-      {inSeries && (
-        <aside class="series-box">
-          <div class="series-head">
-            <span class="series-label">系列</span>
-            <span class="series-name">{series}</span>
-            <span class="series-count">第 {sIndex + 1} / {seriesPosts.length} 篇</span>
-          </div>
-          <ol class="series-list">
-            {seriesPosts.map((sp, idx) => (
-              <li class={sp.id === post.id ? 'is-current' : undefined}>
-                <a href={`/blog/${sp.id}`}>
-                  <span class="series-idx">{idx + 1}</span>{sp.data.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </aside>
-      )}
-
       {toc.length > 2 && (
         <nav class="toc">
           <p class="toc-title">目录</p>
