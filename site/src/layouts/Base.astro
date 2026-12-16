@@ -75,8 +75,23 @@ const canonical = site + path;
     try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch (e) {}
   });
 })();
-
-
+</script>
+<script is:inline>
+// ===== 点击涟漪 =====
+(function () {
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (rm) return;
+  document.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var el = document.createElement("span");
+    el.className = "click-ripple";
+    el.style.left = e.clientX + "px";
+    el.style.top = e.clientY + "px";
+    document.body.appendChild(el);
+    el.addEventListener("animationend", function () { if (el.parentNode) el.remove(); });
+    setTimeout(function () { if (el.parentNode) el.remove(); }, 900);
+  }, { passive: true });
+})();
 </script>
 </body>
 </html>

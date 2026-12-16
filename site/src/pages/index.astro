@@ -17,3 +17,30 @@ import Footer from '../components/Footer.astro';
   </main>
   <Footer />
 </Base>
+
+<script is:inline>
+(function () {
+  var rm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (rm) return;
+  var els = [].slice.call(document.querySelectorAll("main.wrap > section.section"));
+  if (!els.length) return;
+
+  els.forEach(function (el) { el.classList.add("reveal"); });
+
+  if (!("IntersectionObserver" in window)) {
+    els.forEach(function (el) { el.classList.add("reveal-in"); });
+    return;
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) {
+        en.target.classList.add("reveal-in");
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
+
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>
