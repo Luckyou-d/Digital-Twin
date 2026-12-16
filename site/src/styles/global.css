@@ -1076,3 +1076,16 @@ html[data-theme="dark"] .click-ripple {
   .click-ripple { display: none; }
   .reveal, .reveal-in { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* ===== 场景特效：樱花 / 雪花 ===== */
+.scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 40;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-canvas { display: none; }
+}

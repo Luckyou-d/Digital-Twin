@@ -1,0 +1,164 @@
+---
+// 场景特效：浅色模式 = 樱花花瓣，深色模式 = 雪花
+// 全屏固定 canvas，pointer-events: none，不挡任何交互。
+// 切换深浅色时自动换场景（每帧检查 data-theme 有没有变）。
+---
+<canvas class="scene-canvas" id="sceneCanvas" aria-hidden="true"></canvas>
+
+<script is:inline>
+(function () {
+  var canvas = document.getElementById("sceneCanvas");
+  if (!canvas || !canvas.getContext) return;
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) { canvas.style.display = "none"; return; }
+
+  var ctx = canvas.getContext("2d");
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0, H = 0;
+  var parts = [];
+  var kind = "";
+  var rafId = null;
+
+  function isDark() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  var PETAL_COLORS = ["#ffc2d8", "#ffd4e3", "#f7b5cf", "#ffbfd6", "#ffcfe0"];
+  var SNOW_COLORS = ["214,228,255", "226,238,255", "196,220,255"];
+
+  function makePart(initial) {
+    if (kind === "sakura") {
+      var r = rand(3.2, 6.8);
+      return {
+        x: rand(0, W),
+        y: initial ? rand(0, H) : -20,
+        r: r,
+        vx: rand(-0.25, 0.25),
+        vy: rand(0.28, 0.72),
+        rot: rand(0, Math.PI * 2),
+        vrot: rand(-0.02, 0.02),
+        sway: rand(0.4, 1.1),
+        phase: rand(0, Math.PI * 2),
+        a: rand(0.45, 0.78),
+        color: PETAL_COLORS[(Math.random() * PETAL_COLORS.length) | 0]
+      };
+    }
+    var sr = Math.random() < 0.18 ? rand(2.2, 3.2) : rand(1.0, 2.0);
+    return {
+      x: rand(0, W),
+      y: initial ? rand(0, H) : -10,
+      r: sr,
+      vx: rand(-0.12, 0.12),
+      vy: rand(0.35, 0.95),
+      sway: rand(0.3, 0.9),
+      phase: rand(0, Math.PI * 2),
+      a: rand(0.35, 0.8),
+      color: SNOW_COLORS[(Math.random() * SNOW_COLORS.length) | 0],
+      star: sr > 2.2
+    };
+  }
+
+  function build() {
+    var count = Math.round(Math.min(70, Math.max(22, (W * H) / 22000)));
+    parts = [];
+    for (var i = 0; i < count; i++) parts.push(makePart(true));
+  }
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function drawPetal(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = p.a;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.moveTo(0, p.r);
+    ctx.quadraticCurveTo(p.r * 0.95, p.r * 0.25, 0, -p.r);
+    ctx.quadraticCurveTo(-p.r * 0.95, p.r * 0.25, 0, p.r);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSnow(p, t) {
+    var tw = 0.72 + 0.28 * Math.sin(t / 900 + p.phase);
+    ctx.globalAlpha = p.a * tw;
+
+    if (p.star) {
+      ctx.strokeStyle = "rgba(" + p.color + ",1)";
+      ctx.lineWidth = 0.9;
+      var len = p.r * 2.4;
+      for (var k = 0; k < 3; k++) {
+        var ang = k * Math.PI / 3;
+        ctx.beginPath();
+        ctx.moveTo(p.x - Math.cos(ang) * len, p.y - Math.sin(ang) * len);
+        ctx.lineTo(p.x + Math.cos(ang) * len, p.y + Math.sin(ang) * len);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = "rgba(" + p.color + ",1)";
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  function step(t) {
+    var k = isDark() ? "snow" : "sakura";
+    if (k !== kind) { kind = k; build(); }
+
+    ctx.clearRect(0, 0, W, H);
+
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      if (kind === "sakura") {
+        p.x += p.vx + Math.sin(t / 1100 + p.phase) * p.sway * 0.6;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        if (p.y > H + 24) { p.y = -24; p.x = rand(0, W); }
+        if (p.x < -30) p.x = W + 20;
+        if (p.x > W + 30) p.x = -20;
+        drawPetal(p);
+      } else {
+        p.x += p.vx + Math.sin(t / 1600 + p.phase) * p.sway * 0.5;
+        p.y += p.vy;
+        if (p.y > H + 14) { p.y = -14; p.x = rand(0, W); }
+        if (p.x < -20) p.x = W + 10;
+        if (p.x > W + 20) p.x = -10;
+        drawSnow(p, t);
+      }
+    }
+
+    rafId = requestAnimationFrame(step);
+  }
+
+  function play() { if (rafId === null) rafId = requestAnimationFrame(step); }
+  function pause() { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
+
+  var rt = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(resize, 160);
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pause(); else play();
+  });
+
+  resize();
+  play();
+})();
+</script>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import SceneEffect from '../components/SceneEffect.astro';
 
 interface Props {
   title?: string;
@@ -49,6 +50,7 @@ const canonical = site + path;
   </div>
 </nav>
 <button class="theme-toggle" id="themeToggle" type="button" title="切换深浅色" aria-label="切换深浅色模式">🌙</button>
+<SceneEffect />
 <slot />
 <script is:inline>
 // ===== 深色模式切换 =====
